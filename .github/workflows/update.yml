@@ -1,0 +1,32 @@
+name: Auto Update Mango Farm Data
+
+on:
+  schedule:
+    # รันอัตโนมัติทุกวันจันทร์ (1) และพฤหัสบดี (4) เวลา 07:00 น. (เวลาไทย = 00:00 UTC)
+    - cron: '0 0 * * 1,4'
+  workflow_dispatch: # อนุญาตให้กดรันเองได้ทุกเมื่อ
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Fetch Satellite & Weather Data
+        env:
+          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
+        run: python fetch_data.py
+      - name: Commit updated data.json
+        run: |
+          git config --local user.email "bot@suwanmango.local"
+          git config --local user.name "Suwan Mango Bot"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update farm data"
+          git push

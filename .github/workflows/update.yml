@@ -2,9 +2,8 @@ name: Auto Update Mango Farm Data
 
 on:
   schedule:
-    # รันอัตโนมัติทุกวันจันทร์ (1) และพฤหัสบดี (4) เวลา 07:00 น. (เวลาไทย = 00:00 UTC)
     - cron: '0 0 * * 1,4'
-  workflow_dispatch: # อนุญาตให้กดรันเองได้ทุกเมื่อ
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,10 +22,10 @@ jobs:
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
         run: python fetch_data.py
-      - name: Commit updated data.json
+      - name: Commit updated data and images
         run: |
           git config --local user.email "bot@suwanmango.local"
           git config --local user.name "Suwan Mango Bot"
-          git add data.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update farm data"
+          git add data.json images/
+          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update farm data & satellite images"
           git push

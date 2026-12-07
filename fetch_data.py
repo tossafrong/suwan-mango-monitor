@@ -3,11 +3,9 @@ import json
 import requests
 from datetime import datetime, timedelta, timezone
 
-# ดึง Key จาก GitHub Secrets
 CLIENT_ID = os.environ["CDSE_CLIENT_ID"]
 CLIENT_SECRET = os.environ["CDSE_CLIENT_SECRET"]
 
-# พิกัดทั้ง 4 แปลงของมะม่วงสวนคุณสุวรรณ
 PLOTS = [
     {
         "id": "banrai",
@@ -43,7 +41,7 @@ PLOTS = [
     }
 ]
 
-EVALSCRIPT = """
+STATS_EVALSCRIPT = """
 //VERSION=3
 function setup() {
   return {
@@ -55,145 +53,47 @@ function setup() {
   };
 }
 function evaluatePixel(s) {
-  // กรองเมฆ เงาเมฆ และพื้นที่ไม่มีข้อมูล (SCL 0,1,3,8,9,10,11)
   const badSCL = [0, 1, 3, 8, 9, 10, 11];
   const isValid = s.dataMask === 1 && !badSCL.includes(s.SCL);
-  if (!isValid) {
-    return { indices: [0, 0], dataMask: [0] };
-  }
+  if (!isValid) return { indices: [0, 0], dataMask: [0] };
   const ndvi = (s.B08 - s.B04) / (s.B08 + s.B04 + 1e-6);
   const ndmi = (s.B08 - s.B11) / (s.B08 + s.B11 + 1e-6);
   return { indices: [ndvi, ndmi], dataMask: [1] };
 }
 """
 
+NDVI_IMG_SCRIPT = """
+//VERSION=3
+function setup() {
+  return { input: ["B04", "B08", "dataMask"], output: { bands: 4 } };
+}
+function evaluatePixel(s) {
+  if (s.dataMask === 0) return [0, 0, 0, 0];
+  let v = (s.B08 - s.B04) / (s.B08 + s.B04 + 1e-6);
+  if (v < 0.2) return [0.85, 0.2, 0.2, 1];
+  if (v < 0.45) return [0.95, 0.65, 0.15, 1];
+  if (v < 0.60) return [0.92, 0.88, 0.25, 1];
+  if (v < 0.75) return [0.45, 0.78, 0.30, 1];
+  return [0.08, 0.50, 0.22, 1];
+}
+"""
+
+NDMI_IMG_SCRIPT = """
+//VERSION=3
+function setup() {
+  return { input: ["B08", "B11", "dataMask"], output: { bands: 4 } };
+}
+function evaluatePixel(s) {
+  if (s.dataMask === 0) return [0, 0, 0, 0];
+  let v = (s.B08 - s.B11) / (s.B08 + s.B11 + 1e-6);
+  if (v < 0.0) return [0.85, 0.22, 0.18, 1];
+  if (v < 0.10) return [0.96, 0.65, 0.20, 1];
+  if (v < 0.20) return [0.55, 0.85, 0.88, 1];
+  if (v < 0.30) return [0.18, 0.60, 0.88, 1];
+  return [0.05, 0.28, 0.68, 1];
+}
+"""
+
 def get_cdse_token():
     resp = requests.post(
-        "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token",
-        data={
-            "grant_type": "client_credentials",
-            "client_id": CLIENT_ID,
-            "client_secret": CLIENT_SECRET,
-        },
-        timeout=30
-    )
-    resp.raise_for_status()
-    return resp.json()["access_token"]
-
-def get_weather(lat, lon):
-    url = (
-        f"https://api.open-meteo.com/v1/forecast?"
-        f"latitude={lat}&longitude={lon}"
-        f"&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
-        f"&timezone=Asia%2FBangkok&past_days=3&forecast_days=4"
-    )
-    r = requests.get(url, timeout=20).json()
-    daily = r.get("daily", {})
-    rain_past_3d = round(sum(daily.get("precipitation_sum", [0]*3)[:3]), 1)
-    rain_next_3d = round(sum(daily.get("precipitation_sum", [0]*7)[3:6]), 1)
-    temp_max = daily.get("temperature_2m_max", [0]*4)[3]
-    temp_min = daily.get("temperature_2m_min", [0]*4)[3]
-    return {
-        "rain_past_3d": rain_past_3d,
-        "rain_next_3d": rain_next_3d,
-        "temp_max": temp_max,
-        "temp_min": temp_min
-    }
-
-def get_satellite_stats(token, polygon):
-    now = datetime.now(timezone.utc)
-    start = now - timedelta(days=20) # ย้อนหลัง 20 วัน เผื่อช่วงเมฆเยอะ
-    payload = {
-        "input": {
-            "bounds": {
-                "geometry": {"type": "Polygon", "coordinates": polygon}
-            },
-            "data": [{"type": "sentinel-2-l2a"}]
-        },
-        "aggregation": {
-            "timeRange": {
-                "from": start.strftime("%Y-%m-%dT00:00:00Z"),
-                "to": now.strftime("%Y-%m-%dT23:59:59Z")
-            },
-            "aggregationInterval": {"of": "P1D"},
-            "evalscript": EVALSCRIPT,
-            "resx": 10,
-            "resy": 10
-        }
-    }
-    resp = requests.post(
-        "https://sh.dataspace.copernicus.eu/api/v1/statistics",
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        json=payload,
-        timeout=60
-    )
-    resp.raise_for_status()
-    data = resp.json().get("data", [])
-
-    # หาวันล่าสุดที่มีข้อมูลชัดเจน (เมฆบังไม่เกิน 30%)
-    for item in reversed(data):
-        bands = item.get("outputs", {}).get("indices", {}).get("bands", {})
-        b0 = bands.get("B0", {}).get("stats", {})
-        b1 = bands.get("B1", {}).get("stats", {})
-        total = b0.get("sampleCount", 0)
-        nodata = b0.get("noDataCount", 0)
-        if total > 0 and (nodata / total) < 0.30 and b0.get("mean") is not None:
-            return {
-                "date": item["interval"]["from"][:10],
-                "ndvi": round(b0["mean"], 2),
-                "ndmi": round(b1["mean"], 2),
-                "cloud_pct": round((nodata / total) * 100)
-            }
-    return {"date": "ไม่มีภาพฟ้าโปร่ง", "ndvi": None, "ndmi": None, "cloud_pct": 100}
-
-def evaluate_advice(ndvi, ndmi, weather):
-    if ndvi is None or ndmi is None:
-        return "yellow", "เมฆบังต่อเนื่อง", "ช่วง 20 วันนี้เมฆบังดาวเทียมหนา รออัปเดตรอบหน้า หรือเดินดูความชื้นดินหน้าแปลงแทนครับ"
-
-    if ndvi >= 0.60 and ndmi >= 0.15:
-        status, label = "green", "ต้นสมบูรณ์ดี"
-        advice = "ทรงพุ่มเขียวแน่น ความชื้นในใบดีมาก ดูแลระดับน้ำในร่องตามปกติได้เลยครับ"
-    elif ndmi < 0.10:
-        status, label = "red", "ใบเริ่มแห้ง/ขาดน้ำ"
-        advice = "ค่าความชื้นในใบต่ำ แนะนำเช็กระดับน้ำในร่องและรดน้ำช่วย (ยกเว้นกำลังตั้งใจงดน้ำทำดอก)"
-    elif ndvi < 0.50:
-        status, label = "yellow", "ใบโปร่ง/ควรสังเกต"
-        advice = "ความเขียวทรงพุ่มลดลง อาจเพิ่งตัดแต่งกิ่ง แตกใบอ่อน หรือมีแมลง/โรคใบ ลองเดินเช็กโซนที่ใบเหลืองครับ"
-    else:
-        status, label = "green", "อยู่ในเกณฑ์ปกติ"
-        advice = "สุขภาพต้นและความชื้นโดยรวมปกติ ดูแลตามรอบปุ๋ยและน้ำได้เลยครับ"
-
-    if weather["rain_next_3d"] >= 15:
-        advice += f" | ⚠️ คาดว่าจะมีฝนตก {weather['rain_next_3d']} มม. ใน 3 วันข้างหน้า เตรียมพร่องน้ำในร่องสวนไว้ด้วยครับ"
-    elif weather["temp_min"] <= 21:
-        advice += f" | ❄️ ช่วงนี้อากาศเย็น ({weather['temp_min']}°C) เหมาะกับการกระตุ้นตาดอกครับ"
-
-    return status, label, advice
-
-def main():
-    token = get_cdse_token()
-    bkk_now = datetime.now(timezone(timedelta(hours=7))).strftime("%d/%m/%Y %H:%M น.")
-    results = []
-
-    for p in PLOTS:
-        weather = get_weather(p["lat"], p["lon"])
-        sat = get_satellite_stats(token, p["polygon"])
-        status, label, advice = evaluate_advice(sat["ndvi"], sat["ndmi"], weather)
-        results.append({
-            "id": p["id"],
-            "name": p["name"],
-            "rai": p["rai"],
-            "status": status,
-            "label": label,
-            "advice": advice,
-            "sat": sat,
-            "weather": weather
-        })
-
-    output = {"updated_at": bkk_now, "plots": results}
-    with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-    print("อัปเดต data.json เรียบร้อย!")
-
-if __name__ == "__main__":
-    main()
+        "

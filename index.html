@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>มะม่วงสวนคุณสุวรรณ — รายงานแปลงอัตโนมัติ</title>
+  <style>
+    body { font-family: 'Sarabun', sans-serif; background: #f3f6f4; margin: 0; padding: 16px; color: #1f2937; }
+    .container { max-width: 680px; margin: 0 auto; }
+    header { background: #14532d; color: white; padding: 20px; border-radius: 16px; margin-bottom: 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 6px 0 0; font-size: 15px; opacity: 0.9; }
+    .card { background: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 8px solid #ccc; }
+    .card.green { border-left-color: #16a34a; }
+    .card.yellow { border-left-color: #eab308; }
+    .card.red { border-left-color: #dc2626; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .plot-name { font-size: 22px; font-weight: bold; }
+    .badge { padding: 6px 12px; border-radius: 999px; font-size: 15px; font-weight: bold; color: white; }
+    .badge.green { background: #16a34a; }
+    .badge.yellow { background: #ca8a04; }
+    .badge.red { background: #dc2626; }
+    .advice { background: #f8fafc; padding: 12px; border-radius: 10px; font-size: 17px; line-height: 1.5; margin-bottom: 12px; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 15px; color: #4b5563; }
+    .metric-box { background: #f3f4f6; padding: 8px 10px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🥭 มะม่วงสวนคุณสุวรรณ</h1>
+      <p id="updated">กำลังโหลดข้อมูลล่าสุด...</p>
+    </header>
+    <div id="plots"></div>
+  </div>
+  <script>
+    fetch('data.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('updated').textContent = 'อัปเดตล่าสุด: ' + data.updated_at;
+        const container = document.getElementById('plots');
+        data.plots.forEach(p => {
+          const card = document.createElement('div');
+          card.className = `card ${p.status}`;
+          card.innerHTML = `
+            <div class="top-row">
+              <div class="plot-name">${p.name} <span style="font-size:15px;font-weight:normal;color:#6b7280">(${p.rai} ไร่)</span></div>
+              <div class="badge ${p.status}">${p.label}</div>
+            </div>
+            <div class="advice">💡 ${p.advice}</div>
+            <div class="metrics">
+              <div class="metric-box">🌿 ความเขียวใบ (NDVI): <b>${p.sat.ndvi ?? '-'}</b></div>
+              <div class="metric-box">💧 ความชื้นใบ (NDMI): <b>${p.sat.ndmi ?? '-'}</b></div>
+              <div class="metric-box">🌡️ อุณหภูมิวันนี้: <b>${p.weather.temp_min}–${p.weather.temp_max}°C</b></div>
+              <div class="metric-box">🌧️ ฝนคาดการณ์ 3 วัน: <b>${p.weather.rain_next_3d} มม.</b></div>
+            </div>
+            <div style="font-size:13px;color:#9ca3af;margin-top:8px;">ภาพดาวเทียมล่าสุด: ${p.sat.date}</div>
+          `;
+          container.appendChild(card);
+        });
+      })
+      .catch(() => {
+        document.getElementById('updated').textContent = 'ยังไม่มีข้อมูล (กรุณากดรัน GitHub Actions รอบแรกก่อน)';
+      });
+  </script>
+</body>
+</html>

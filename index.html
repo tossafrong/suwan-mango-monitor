@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
-    #map { height: 340px; width: 100%; border-radius: 1rem; z-index: 1; }
+    #map { height: 360px; width: 100%; border-radius: 1rem; z-index: 1; }
   </style>
 </head>
 <body class="text-slate-800 pb-12">
@@ -46,7 +46,7 @@
       <div id="map"></div>
     </section>
 
-    <!-- 3 & 4. Plot Detail Cards (Gauges + Satellite PNG + 60-Day Trend Chart) -->
+    <!-- 3 & 4. Plot Detail Cards -->
     <section id="plots-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></section>
 
   </main>
@@ -57,6 +57,63 @@
       yellow: { hex: '#eab308', bg: 'bg-amber-50',   text: 'text-amber-700',   badge: 'bg-amber-500',   border: 'border-amber-400' },
       red:    { hex: '#dc2626', bg: 'bg-red-50',     text: 'text-red-700',     badge: 'bg-red-600',     border: 'border-red-500' }
     };
+
+    function evaluatePlotHealth(ndvi, ndmi) {
+      if (ndvi === null || ndvi === undefined) {
+        return {
+          status: 'yellow',
+          label: 'รอข้อมูลดาวเทียม',
+          advice: 'ช่วงนี้เมฆบังหรือยังไม่มีภาพ Sentinel-2 ที่ชัดเจน ตรวจสอบสภาพแปลงหน้างานและติดตามรอบถัดไป'
+        };
+      }
+      if (ndvi >= 0.60 && (ndmi === null || ndmi === undefined || ndmi >= 0.10)) {
+        return {
+          status: 'green',
+          label: 'สมบูรณ์ปกติ',
+          advice: 'ทรงพุ่มเขียวแน่นและความชื้นใบอยู่ในเกณฑ์ดี รักษาระดับการให้น้ำและติดตามศัตรูพืชตามรอบปกติ'
+        };
+      }
+      if (ndvi >= 0.40 && (ndmi === null || ndmi === undefined || ndmi >= 0.0)) {
+        return {
+          status: 'yellow',
+          label: 'เฝ้าระวังปานกลาง',
+          advice: 'ความเขียวหรือความชื้นเริ่มลดลงบางจุด ตรวจเช็กความชื้นดินและระบบน้ำในแปลงเพิ่ม'
+        };
+      }
+      return {
+        status: 'red',
+        label: 'ควรเฝ้าระวังใกล้ชิด',
+        advice: 'ค่าความเขียวหรือความชื้นต่ำกว่าเกณฑ์ ควรเข้าตรวจแปลงเพื่อดูอาการขาดน้ำ ใบโปร่ง หรือโรค/แมลง'
+      };
+    }
+
+    function extractWeatherSummary(weather) {
+      const daily = weather && weather.daily ? weather.daily : {};
+      const rainArr = Array.isArray(daily.precipitation_sum) ? daily.precipitation_sum : [];
+      const minArr = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min : [];
+      const maxArr = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
+
+      const rainNext3d = rainArr.length
+        ? Number(rainArr.slice(0, 3).reduce((acc, v) => acc + (Number(v) || 0), 0).toFixed(1))
+        : 0;
+
+      const tempMin = minArr.length && minArr[0] !== null && minArr[0] !== undefined
+        ? Number(minArr[0]).toFixed(1)
+        : '-';
+      const tempMax = maxArr.length && maxArr[0] !== null && maxArr[0] !== undefined
+        ? Number(maxArr[0]).toFixed(1)
+        : '-';
+
+      return { rainNext3d, tempMin, tempMax };
+    }
+
+    function normalizeLatLngs(polygon) {
+      if (!Array.isArray(polygon) || !polygon.length) return [];
+      const ring = Array.isArray(polygon[0][0]) ? polygon[0] : polygon;
+      return ring
+        .filter(pt => Array.isArray(pt) && pt.length >= 2 && typeof pt[0] === 'number' && typeof pt[1] === 'number')
+        .map(pt => [pt[1], pt[0]]);
+    }
 
     function switchImg(plotId, type) {
       const img = document.getElementById(`img-${plotId}`);
@@ -78,13 +135,42 @@
     fetch('data.json?t=' + Date.now())
       .then(r => r.json())
       .then(data => {
-        document.getElementById('updated').textContent = data.updated_at;
+        document.getElementById('updated').textContent = data.updated_at || '-';
+        const plots = Array.isArray(data.plots) ? data.plots : [];
+
+        const enriched = plots.map(p => {
+          const latest = p.latest || (p.sat ? p.sat : {});
+          const ndvi = latest.ndvi ?? null;
+          const ndmi = latest.ndmi ?? null;
+          const satDate = latest.date || 'ไม่มีข้อมูล';
+          const health = evaluatePlotHealth(ndvi, ndmi);
+          const wx = extractWeatherSummary(p.weather);
+          const history = Array.isArray(p.series) ? p.series : (Array.isArray(p.history) ? p.history : []);
+          const latlngs = normalizeLatLngs(p.polygon);
+
+          return {
+            ...p,
+            ndvi,
+            ndmi,
+            satDate,
+            status: p.status || health.status,
+            label: p.label || health.label,
+            advice: p.advice || health.advice,
+            rainNext3d: p.weather?.rain_next_3d ?? wx.rainNext3d,
+            tempMin: p.weather?.temp_min ?? wx.tempMin,
+            tempMax: p.weather?.temp_max ?? wx.tempMax,
+            history,
+            latlngs
+          };
+        });
 
         // 1. Summary KPIs
-        const totalRai = data.plots.reduce((s, p) => s + p.rai, 0).toFixed(1);
-        const healthy = data.plots.filter(p => p.status === 'green').length;
-        const alertCount = data.plots.length - healthy;
-        const maxRain = Math.max(...data.plots.map(p => p.weather.rain_next_3d));
+        const totalRai = enriched.reduce((s, p) => s + (Number(p.rai) || 0), 0).toFixed(1);
+        const healthy = enriched.filter(p => p.status === 'green').length;
+        const alertCount = enriched.filter(p => p.status === 'red').length;
+        const maxRain = enriched.length
+          ? Math.max(...enriched.map(p => Number(p.rainNext3d) || 0)).toFixed(1)
+          : '0.0';
 
         document.getElementById('summary-cards').innerHTML = `
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
@@ -93,48 +179,87 @@
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
             <div class="text-xs text-slate-500">แปลงสมบูรณ์ปกติ</div>
-            <div class="text-2xl font-bold text-emerald-600 mt-1">${healthy} <span class="text-sm font-normal text-slate-500">/ ${data.plots.length} แปลง</span></div>
+            <div class="text-2xl font-bold text-emerald-600 mt-1">${healthy} <span class="text-sm font-normal text-slate-500">/ ${enriched.length} แปลง</span></div>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-xs text-slate-500">แปลงควรเฝ้าระวัง</div>
-            <div class="text-2xl font-bold ${alertCount > 0 ? 'text-red-600' : 'text-slate-400'} mt-1">${alertCount} <span class="text-sm font-normal text-slate-500">แปลง</span></div>
+            <div class="text-xs text-slate-500">แปลงต้องเฝ้าระวังใกล้ชิด</div>
+            <div class="text-2xl font-bold ${alertCount > 0 ? 'text-red-600' : 'text-amber-500'} mt-1">${alertCount} <span class="text-sm font-normal text-slate-500">แปลง</span></div>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-xs text-slate-500">ฝนสูงสุด 3 วันข้างหน้า</div>
+            <div class="text-xs text-slate-500">ฝนรวม 3 วันข้างหน้า (สูงสุด)</div>
             <div class="text-2xl font-bold text-sky-600 mt-1">${maxRain} <span class="text-sm font-normal text-slate-500">มม.</span></div>
           </div>
         `;
 
         // 2. Interactive Satellite Map
-        const map = L.map('map').setView([13.66, 99.94], 12);
+        const map = L.map('map').setView([13.66, 99.94], 11);
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
           attribution: 'Esri Satellite'
         }).addTo(map);
 
         const allBounds = [];
         const mapBtns = document.getElementById('map-buttons');
+        mapBtns.innerHTML = '';
 
-        data.plots.forEach(p => {
+        enriched.forEach(p => {
           const cfg = statusConfig[p.status] || statusConfig.yellow;
-          const latlngs = p.polygon[0].map(c => [c[1], c[0]]);
-          const poly = L.polygon(latlngs, { color: cfg.hex, fillColor: cfg.hex, fillOpacity: 0.35, weight: 3 }).addTo(map);
-          poly.bindPopup(`<b>${p.name}</b> (${p.rai} ไร่)<br>สถานะ: ${p.label}<br>NDVI: ${p.sat.ndvi ?? '-'} | NDMI: ${p.sat.ndmi ?? '-'}`);
-          allBounds.push(...latlngs);
+          let targetLayer = null;
+
+          if (p.latlngs.length >= 3) {
+            targetLayer = L.polygon(p.latlngs, {
+              color: cfg.hex,
+              fillColor: cfg.hex,
+              fillOpacity: 0.35,
+              weight: 3
+            }).addTo(map);
+            allBounds.push(...p.latlngs);
+          } else if (typeof p.lat === 'number' && typeof p.lon === 'number') {
+            targetLayer = L.circleMarker([p.lat, p.lon], {
+              radius: 10,
+              color: cfg.hex,
+              fillColor: cfg.hex,
+              fillOpacity: 0.65,
+              weight: 3
+            }).addTo(map);
+            allBounds.push([p.lat, p.lon]);
+          }
+
+          if (targetLayer) {
+            targetLayer.bindPopup(
+              `<b>${p.name}</b> (${p.rai} ไร่)<br>` +
+              `สถานะ: ${p.label}<br>` +
+              `NDVI: ${p.ndvi ?? '-'} | NDMI: ${p.ndmi ?? '-'}<br>` +
+              `ฝน 3 วันหน้า: ${p.rainNext3d} มม.`
+            );
+          }
 
           const btn = document.createElement('button');
           btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white transition';
-          btn.textContent = p.name;
-          btn.onclick = () => { map.fitBounds(poly.getBounds(), { maxZoom: 16 }); poly.openPopup(); };
+          btn.textContent = `${p.name} (${p.rai} ไร่)`;
+          btn.onclick = () => {
+            if (targetLayer && typeof targetLayer.getBounds === 'function') {
+              map.fitBounds(targetLayer.getBounds(), { maxZoom: 16 });
+              targetLayer.openPopup();
+            } else if (typeof p.lat === 'number' && typeof p.lon === 'number') {
+              map.setView([p.lat, p.lon], 15);
+              if (targetLayer) targetLayer.openPopup();
+            }
+          };
           mapBtns.appendChild(btn);
         });
-        if (allBounds.length) map.fitBounds(allBounds, { padding: [20, 20] });
+
+        if (allBounds.length) {
+          map.fitBounds(allBounds, { padding: [25, 25], maxZoom: 13 });
+        }
 
         // 3 & 4. Plot Cards
         const grid = document.getElementById('plots-grid');
-        data.plots.forEach(p => {
+        grid.innerHTML = '';
+
+        enriched.forEach(p => {
           const cfg = statusConfig[p.status] || statusConfig.yellow;
-          const ndviPct = p.sat.ndvi !== null ? Math.min(100, Math.max(0, p.sat.ndvi * 100)) : 0;
-          const ndmiPct = p.sat.ndmi !== null ? Math.min(100, Math.max(0, ((p.sat.ndmi + 0.2) / 0.7) * 100)) : 0;
+          const ndviPct = p.ndvi !== null && p.ndvi !== undefined ? Math.min(100, Math.max(0, p.ndvi * 100)) : 0;
+          const ndmiPct = p.ndmi !== null && p.ndmi !== undefined ? Math.min(100, Math.max(0, ((p.ndmi + 0.2) / 0.7) * 100)) : 0;
 
           const card = document.createElement('div');
           card.className = `bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 ${cfg.border} p-5 flex flex-col gap-4`;
@@ -142,7 +267,7 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="text-xl font-bold text-slate-800">${p.name}</h3>
-                <p class="text-xs text-slate-500">${p.rai} ไร่ • ภาพดาวเทียมล่าสุด: ${p.sat.date}</p>
+                <p class="text-xs text-slate-500">${p.rai} ไร่ • ภาพดาวเทียมล่าสุด: ${p.satDate}</p>
               </div>
               <span class="${cfg.badge} text-white text-xs font-semibold px-3 py-1.5 rounded-full whitespace-nowrap">${p.label}</span>
             </div>
@@ -156,7 +281,7 @@
               <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                 <div class="flex justify-between text-xs mb-1.5">
                   <span class="text-slate-600 font-medium">🌿 ความเขียวใบ (NDVI)</span>
-                  <span class="font-bold text-slate-800">${p.sat.ndvi ?? '-'}</span>
+                  <span class="font-bold text-slate-800">${p.ndvi ?? '-'}</span>
                 </div>
                 <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
                   <div class="bg-emerald-500 h-2.5 rounded-full" style="width: ${ndviPct}%"></div>
@@ -165,7 +290,7 @@
               <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                 <div class="flex justify-between text-xs mb-1.5">
                   <span class="text-slate-600 font-medium">💧 ความชื้นใบ (NDMI)</span>
-                  <span class="font-bold text-slate-800">${p.sat.ndmi ?? '-'}</span>
+                  <span class="font-bold text-slate-800">${p.ndmi ?? '-'}</span>
                 </div>
                 <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
                   <div class="bg-sky-500 h-2.5 rounded-full" style="width: ${ndmiPct}%"></div>
@@ -175,8 +300,8 @@
 
             <!-- Weather mini bar -->
             <div class="flex justify-between text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg">
-              <span>🌡️ วันนี้: <b>${p.weather.temp_min}–${p.weather.temp_max}°C</b></span>
-              <span>🌧️ ฝน 3 วันหน้า: <b>${p.weather.rain_next_3d} มม.</b></span>
+              <span>🌡️ วันนี้: <b>${p.tempMin}–${p.tempMax}°C</b></span>
+              <span>🌧️ ฝน 3 วันหน้า: <b>${p.rainNext3d} มม.</b></span>
             </div>
 
             <!-- Satellite Image Viewer -->
@@ -200,21 +325,19 @@
 
             <!-- Trend Chart -->
             <div class="border border-slate-200 rounded-xl p-3">
-              <div class="text-xs font-semibold text-slate-700 mb-2">📈 แนวโน้มย้อนหลัง 60 วัน</div>
+              <div class="text-xs font-semibold text-slate-700 mb-2">📈 แนวโน้มย้อนหลัง</div>
               <canvas id="chart-${p.id}" height="120"></canvas>
             </div>
           `;
           grid.appendChild(card);
 
-          // Render Chart.js
-          const hist = p.history || [];
           new Chart(document.getElementById(`chart-${p.id}`), {
             type: 'line',
             data: {
-              labels: hist.map(h => h.date.slice(5)),
+              labels: p.history.map(h => (h.date || '').slice(5)),
               datasets: [
-                { label: 'ความเขียว (NDVI)', data: hist.map(h => h.ndvi), borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.1)', tension: 0.3, fill: true },
-                { label: 'ความชื้น (NDMI)', data: hist.map(h => h.ndmi), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.08)', tension: 0.3, fill: true }
+                { label: 'ความเขียว (NDVI)', data: p.history.map(h => h.ndvi), borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.1)', tension: 0.3, fill: true },
+                { label: 'ความชื้น (NDMI)', data: p.history.map(h => h.ndmi), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.08)', tension: 0.3, fill: true }
               ]
             },
             options: {

@@ -314,7 +314,7 @@
                 </div>
               </div>
               <div class="bg-slate-900 rounded-lg flex items-center justify-center p-2 h-48">
-                <img id="img-${p.id}" src="images/${p.id}_ndvi.png?t=${Date.now()}" alt="${p.name}" class="max-h-44 object-contain" onerror="this.alt='รออัปเดตภาพรอบถัดไป'">
+                <img id="img-${p.id}" src="images/${p.id}_ndvi.png?t=${Date.now()}" alt="${p.name}" class="max-h-44 object-contain blur-[0.35px] transition-opacity duration-200" onerror="this.alt='รออัปเดตภาพรอบถัดไป'">
               </div>
               <div id="legend-${p.id}" class="text-[11px] text-center mt-2 space-x-2">
                 <span class="text-red-600 font-medium">■ แดง=ใบโปร่ง</span>

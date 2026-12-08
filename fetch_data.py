@@ -1,4 +1,5 @@
 import os
+import math
 import json
 import requests
 from datetime import datetime, timedelta, timezone
@@ -186,14 +187,17 @@ def fetch_statistics(token, plot, date_from, date_to):
         ndmi_mean = indices_stats.get("B1", {}).get("stats", {}).get("mean")
 
         if ndvi_mean is not None and ndmi_mean is not None:
-            ndvi_val = round(float(ndvi_mean), 3)
-            ndmi_val = round(float(ndmi_mean), 3)
-            if ndvi_val != 0.0 or ndmi_val != 0.0:
-                series.append({
-                    "date": interval_start,
-                    "ndvi": ndvi_val,
-                    "ndmi": ndmi_val,
-                })
+            ndvi_f = float(ndvi_mean)
+            ndmi_f = float(ndmi_mean)
+            if math.isfinite(ndvi_f) and math.isfinite(ndmi_f):
+                ndvi_val = round(ndvi_f, 3)
+                ndmi_val = round(ndmi_f, 3)
+                if ndvi_val != 0.0 or ndmi_val != 0.0:
+                    series.append({
+                        "date": interval_start,
+                        "ndvi": ndvi_val,
+                        "ndmi": ndmi_val,
+                    })
 
     return series
 

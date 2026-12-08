@@ -133,7 +133,8 @@
     }
 
     fetch('data.json?t=' + Date.now())
-      .then(r => r.json())
+      .then(r => r.text())
+      .then(raw => JSON.parse(raw.replace(/:\s*NaN\b/g, ': null').replace(/:\s*-?Infinity\b/g, ': null')))
       .then(data => {
         document.getElementById('updated').textContent = data.updated_at || '-';
         const plots = Array.isArray(data.plots) ? data.plots : [];

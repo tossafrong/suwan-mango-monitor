@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08 15:27:10",
+  "updated_at": "2026-12-08 15:44:09",
   "date_range": {
     "from": "2026-09-09",
     "to": "2026-12-08"
@@ -24,7 +24,7 @@
       "weather": {
         "latitude": 13.602812,
         "longitude": 99.89918,
-        "generationtime_ms": 0.670313835144043,
+        "generationtime_ms": 0.7613897323608398,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -39,13 +39,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-08T15:15",
+          "time": "2026-12-08T15:30",
           "interval": 900,
           "temperature_2m": 33.1,
           "relative_humidity_2m": 53,
           "precipitation": 0.0,
           "weather_code": 1,
-          "wind_speed_10m": 2.3
+          "wind_speed_10m": 2.7
         },
         "daily_units": {
           "time": "iso8601",
@@ -129,97 +129,7 @@
         "ndvi": "images/bankum_ndvi.png",
         "ndmi": "images/bankum_ndmi.png"
       },
-      "weather": {
-        "latitude": 13.743409,
-        "longitude": 100.0,
-        "generationtime_ms": 0.7363557815551758,
-        "utc_offset_seconds": 25200,
-        "timezone": "Asia/Bangkok",
-        "timezone_abbreviation": "GMT+7",
-        "elevation": 4.0,
-        "current_units": {
-          "time": "iso8601",
-          "interval": "seconds",
-          "temperature_2m": "°C",
-          "relative_humidity_2m": "%",
-          "precipitation": "mm",
-          "weather_code": "wmo code",
-          "wind_speed_10m": "km/h"
-        },
-        "current": {
-          "time": "2026-12-08T15:15",
-          "interval": 900,
-          "temperature_2m": 33.1,
-          "relative_humidity_2m": 53,
-          "precipitation": 0.03,
-          "weather_code": 51,
-          "wind_speed_10m": 1.8
-        },
-        "daily_units": {
-          "time": "iso8601",
-          "weather_code": "wmo code",
-          "temperature_2m_max": "°C",
-          "temperature_2m_min": "°C",
-          "precipitation_sum": "mm",
-          "precipitation_probability_max": "%"
-        },
-        "daily": {
-          "time": [
-            "2026-12-08",
-            "2026-12-09",
-            "2026-12-10",
-            "2026-12-11",
-            "2026-12-12",
-            "2026-12-13",
-            "2026-12-14"
-          ],
-          "weather_code": [
-            51,
-            53,
-            95,
-            81,
-            51,
-            51,
-            51
-          ],
-          "temperature_2m_max": [
-            33.3,
-            33.6,
-            32.8,
-            31.4,
-            32.0,
-            32.9,
-            31.7
-          ],
-          "temperature_2m_min": [
-            24.9,
-            25.5,
-            24.8,
-            24.5,
-            24.6,
-            25.3,
-            25.6
-          ],
-          "precipitation_sum": [
-            0.3,
-            1.4,
-            7.0,
-            5.6,
-            0.6,
-            0.6,
-            0.6
-          ],
-          "precipitation_probability_max": [
-            18,
-            35,
-            47,
-            58,
-            35,
-            24,
-            41
-          ]
-        }
-      }
+      "weather": null
     },
     {
       "id": "lamnam",
@@ -240,7 +150,7 @@
       "weather": {
         "latitude": 13.743409,
         "longitude": 100.0,
-        "generationtime_ms": 0.7098913192749023,
+        "generationtime_ms": 0.7921457290649414,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -255,13 +165,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-08T15:15",
+          "time": "2026-12-08T15:30",
           "interval": 900,
           "temperature_2m": 33.1,
           "relative_humidity_2m": 53,
           "precipitation": 0.03,
           "weather_code": 51,
-          "wind_speed_10m": 1.8
+          "wind_speed_10m": 2.0
         },
         "daily_units": {
           "time": "iso8601",
@@ -348,7 +258,7 @@
       "weather": {
         "latitude": 13.673111,
         "longitude": 99.90826,
-        "generationtime_ms": 0.7055997848510742,
+        "generationtime_ms": 0.3777742385864258,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -363,13 +273,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-08T15:15",
+          "time": "2026-12-08T15:45",
           "interval": 900,
-          "temperature_2m": 33.1,
-          "relative_humidity_2m": 52,
+          "temperature_2m": 33.0,
+          "relative_humidity_2m": 53,
           "precipitation": 0.03,
           "weather_code": 51,
-          "wind_speed_10m": 2.2
+          "wind_speed_10m": 1.8
         },
         "daily_units": {
           "time": "iso8601",

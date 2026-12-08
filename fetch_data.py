@@ -138,6 +138,10 @@ def fetch_statistics(token, plot, date_from, date_to):
         "Content-Type": "application/json",
     }
     ring = extract_ring(plot["polygon"])
+    evalscript_lenient = STATS_EVALSCRIPT.replace(
+        "const badSCL = [0, 1, 3, 8, 9, 10, 11];",
+        "const badSCL = [0, 1, 8, 9, 10];",
+    )
     body = {
         "input": {
             "bounds": {
@@ -150,7 +154,7 @@ def fetch_statistics(token, plot, date_from, date_to):
                 {
                     "type": "sentinel-2-l2a",
                     "dataFilter": {
-                        "maxCloudCoverage": 90,
+                        "maxCloudCoverage": 100,
                         "mosaickingOrder": "mostRecent",
                     },
                 }
@@ -162,7 +166,7 @@ def fetch_statistics(token, plot, date_from, date_to):
                 "to": f"{date_to}T23:59:59Z",
             },
             "aggregationInterval": {"of": "P5D"},
-            "evalscript": STATS_EVALSCRIPT,
+            "evalscript": evalscript_lenient,
             "resx": 10,
             "resy": 10,
         },
@@ -177,21 +181,19 @@ def fetch_statistics(token, plot, date_from, date_to):
         interval_start = item.get("interval", {}).get("from", "")[:10]
         outputs = item.get("outputs", {})
         indices_stats = outputs.get("indices", {}).get("bands", {})
-        mask_stats = outputs.get("dataMask", {}).get("bands", {}).get("B0", {}).get("stats", {})
-
-        valid_count = mask_stats.get("sampleCount", 0) - mask_stats.get("noDataCount", 0)
-        if valid_count <= 0:
-            continue
 
         ndvi_mean = indices_stats.get("B0", {}).get("stats", {}).get("mean")
         ndmi_mean = indices_stats.get("B1", {}).get("stats", {}).get("mean")
 
         if ndvi_mean is not None and ndmi_mean is not None:
-            series.append({
-                "date": interval_start,
-                "ndvi": round(float(ndvi_mean), 3),
-                "ndmi": round(float(ndmi_mean), 3),
-            })
+            ndvi_val = round(float(ndvi_mean), 3)
+            ndmi_val = round(float(ndmi_mean), 3)
+            if ndvi_val != 0.0 or ndmi_val != 0.0:
+                series.append({
+                    "date": interval_start,
+                    "ndvi": ndvi_val,
+                    "ndmi": ndmi_val,
+                })
 
     return series
 

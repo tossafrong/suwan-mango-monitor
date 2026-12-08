@@ -95,5 +95,216 @@ function evaluatePixel(s) {
 """
 
 def get_cdse_token():
-    resp = requests.post(
-        """
+    """ขอ Access Token จาก Copernicus Data Space Ecosystem (CDSE)"""
+    token_url = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+    payload = {
+        "grant_type": "client_credentials",
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+    }
+    resp = requests.post(token_url, data=payload, timeout=30)
+    resp.raise_for_status()
+    return resp.json()["access_token"]
+
+
+def get_polygon_bbox(polygon):
+    """คำนวณกรอบ Bounding Box [min_lon, min_lat, max_lon, max_lat] จาก polygon"""
+    lons = [pt[0] for pt in polygon]
+    lats = [pt[1] for pt in polygon]
+    pad = 0.0015
+    return [min(lons) - pad, min(lats) - pad, max(lons) + pad, max(lats) + pad]
+
+
+def fetch_statistics(token, plot, date_from, date_to):
+    """ดึงค่าสถิติ NDVI และ NDMI ย้อนหลังด้วย CDSE Statistical API"""
+    url = "https://sh.dataspace.copernicus.eu/api/v1/statistics"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+    body = {
+        "input": {
+            "bounds": {
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [plot["polygon"]],
+                }
+            },
+            "data": [
+                {
+                    "type": "sentinel-2-l2a",
+                    "dataFilter": {
+                        "maxCloudCoverage": 80,
+                    },
+                }
+            ],
+        },
+        "aggregation": {
+            "timeRange": {
+                "from": f"{date_from}T00:00:00Z",
+                "to": f"{date_to}T23:59:59Z",
+            },
+            "aggregationInterval": {"of": "P5D"},
+            "evalscript": STATS_EVALSCRIPT,
+            "resx": 10,
+            "resy": 10,
+        },
+    }
+    resp = requests.post(url, headers=headers, json=body, timeout=60)
+    resp.raise_for_status()
+    data = resp.json()
+
+    series = []
+    for item in data.get("data", []):
+        interval_start = item.get("interval", {}).get("from", "")[:10]
+        outputs = item.get("outputs", {})
+        indices_stats = outputs.get("indices", {}).get("bands", {})
+        mask_stats = outputs.get("dataMask", {}).get("bands", {}).get("B0", {}).get("stats", {})
+
+        valid_count = mask_stats.get("sampleCount", 0) - mask_stats.get("noDataCount", 0)
+        if valid_count <= 0:
+            continue
+
+        ndvi_mean = indices_stats.get("B0", {}).get("stats", {}).get("mean")
+        ndmi_mean = indices_stats.get("B1", {}).get("stats", {}).get("mean")
+
+        if ndvi_mean is not None and ndmi_mean is not None:
+            series.append({
+                "date": interval_start,
+                "ndvi": round(float(ndvi_mean), 3),
+                "ndmi": round(float(ndmi_mean), 3),
+            })
+
+    return series
+
+
+def fetch_map_image(token, plot, evalscript, date_from, date_to, out_path):
+    """ดึงภาพแผนที่ดาวเทียม (.png) ของแปลง"""
+    url = "https://sh.dataspace.copernicus.eu/api/v1/process"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+    bbox = get_polygon_bbox(plot["polygon"])
+    body = {
+        "input": {
+            "bounds": {
+                "bbox": bbox,
+                "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"},
+            },
+            "data": [
+                {
+                    "type": "sentinel-2-l2a",
+                    "dataFilter": {
+                        "timeRange": {
+                            "from": f"{date_from}T00:00:00Z",
+                            "to": f"{date_to}T23:59:59Z",
+                        },
+                        "maxCloudCoverage": 80,
+                        "mosaickingOrder": "mostRecent",
+                    },
+                }
+            ],
+        },
+        "output": {
+            "width": 512,
+            "height": 512,
+            "responses": [
+                {
+                    "identifier": "default",
+                    "format": {"type": "image/png"},
+                }
+            ],
+        },
+        "evalscript": evalscript,
+    }
+    resp = requests.post(url, headers=headers, json=body, timeout=60)
+    if resp.status_code == 200 and resp.content:
+        with open(out_path, "wb") as f:
+            f.write(resp.content)
+        return True
+    return False
+
+
+def fetch_weather(lat, lon):
+    """ดึงข้อมูลสภาพอากาศและพยากรณ์ 7 วันจาก Open-Meteo"""
+    url = "https://api.open-meteo.com/v1/forecast"
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "current": "temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max",
+        "timezone": "Asia/Bangkok",
+        "forecast_days": 7,
+    }
+    resp = requests.get(url, params=params, timeout=30)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def main():
+    bkk_tz = timezone(timedelta(hours=7))
+    now_bkk = datetime.now(bkk_tz)
+    date_to = now_bkk.strftime("%Y-%m-%d")
+    date_from = (now_bkk - timedelta(days=90)).strftime("%Y-%m-%d")
+
+    os.makedirs("images", exist_ok=True)
+    token = get_cdse_token()
+
+    result = {
+        "updated_at": now_bkk.strftime("%Y-%m-%d %H:%M:%S"),
+        "date_range": {"from": date_from, "to": date_to},
+        "plots": [],
+    }
+
+    for plot in PLOTS:
+        plot_id = plot["id"]
+        series = []
+        try:
+            series = fetch_statistics(token, plot, date_from, date_to)
+        except Exception as e:
+            print(f"[{plot_id}] statistics error: {e}")
+
+        ndvi_img_rel = f"images/{plot_id}_ndvi.png"
+        ndmi_img_rel = f"images/{plot_id}_ndmi.png"
+
+        try:
+            fetch_map_image(token, plot, NDVI_IMG_SCRIPT, date_from, date_to, ndvi_img_rel)
+        except Exception as e:
+            print(f"[{plot_id}] NDVI image error: {e}")
+
+        try:
+            fetch_map_image(token, plot, NDMI_IMG_SCRIPT, date_from, date_to, ndmi_img_rel)
+        except Exception as e:
+            print(f"[{plot_id}] NDMI image error: {e}")
+
+        weather = None
+        try:
+            weather = fetch_weather(plot["lat"], plot["lon"])
+        except Exception as e:
+            print(f"[{plot_id}] weather error: {e}")
+
+        latest = series[-1] if series else {"date": None, "ndvi": None, "ndmi": None}
+        result["plots"].append({
+            "id": plot_id,
+            "name": plot["name"],
+            "rai": plot["rai"],
+            "lat": plot["lat"],
+            "lon": plot["lon"],
+            "latest": latest,
+            "series": series,
+            "images": {
+                "ndvi": ndvi_img_rel,
+                "ndmi": ndmi_img_rel,
+            },
+            "weather": weather,
+        })
+
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+
+    print("Done! Saved data.json")
+
+
+if __name__ == "__main__":
+    main()

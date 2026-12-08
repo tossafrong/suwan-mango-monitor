@@ -122,11 +122,11 @@ def get_cdse_token():
 
 
 def get_polygon_bbox(polygon):
-    """คำนวณกรอบ Bounding Box [min_lon, min_lat, max_lon, max_lat] จาก polygon"""
+    """คำนวณกรอบ Bounding Box [min_lon, min_lat, max_lon, max_lat] แบบกระชับรอบแปลง"""
     ring = extract_ring(polygon)
     lons = [pt[0] for pt in ring]
     lats = [pt[1] for pt in ring]
-    pad = 0.0015
+    pad = 0.0004
     return [min(lons) - pad, min(lats) - pad, max(lons) + pad, max(lats) + pad]
 
 
@@ -199,17 +199,20 @@ def fetch_statistics(token, plot, date_from, date_to):
 
 
 def fetch_map_image(token, plot, evalscript, date_from, date_to, out_path):
-    """ดึงภาพแผนที่ดาวเทียม (.png) ของแปลง"""
+    """ดึงภาพแผนที่ดาวเทียม (.png) เฉพาะขอบเขตแปลง (mask พื้นที่นอกแปลง)"""
     url = "https://sh.dataspace.copernicus.eu/api/v1/process"
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
-    bbox = get_polygon_bbox(plot["polygon"])
+    ring = extract_ring(plot["polygon"])
     body = {
         "input": {
             "bounds": {
-                "bbox": bbox,
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [ring],
+                },
                 "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"},
             },
             "data": [
@@ -244,7 +247,6 @@ def fetch_map_image(token, plot, evalscript, date_from, date_to, out_path):
             f.write(resp.content)
         return True
     raise RuntimeError(f"{resp.status_code} {resp.reason}: {resp.text[:200]}")
-
 
 def fetch_weather(lat, lon):
     """ดึงข้อมูลสภาพอากาศและพยากรณ์ 7 วันจาก Open-Meteo"""

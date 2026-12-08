@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08 16:01:34",
+  "updated_at": "2026-12-08 16:16:04",
   "date_range": {
     "from": "2026-09-09",
     "to": "2026-12-08"
@@ -23,69 +23,9 @@
           "ndmi": 0.449
         },
         {
-          "date": "2026-09-14",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-24",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
           "date": "2026-09-29",
           "ndvi": 0.76,
           "ndmi": 0.32
-        },
-        {
-          "date": "2026-10-04",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-09",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-14",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-24",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-29",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-03",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-08",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-13",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-11-18",
@@ -96,11 +36,6 @@
           "date": "2026-11-23",
           "ndvi": 0.763,
           "ndmi": 0.302
-        },
-        {
-          "date": "2026-11-28",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-12-03",
@@ -115,7 +50,7 @@
       "weather": {
         "latitude": 13.602812,
         "longitude": 99.89918,
-        "generationtime_ms": 0.3064870834350586,
+        "generationtime_ms": 0.28896331787109375,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -130,13 +65,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-08T16:00",
+          "time": "2026-12-08T16:15",
           "interval": 900,
-          "temperature_2m": 33.0,
-          "relative_humidity_2m": 53,
+          "temperature_2m": 32.8,
+          "relative_humidity_2m": 54,
           "precipitation": 0.0,
           "weather_code": 1,
-          "wind_speed_10m": 3.0
+          "wind_speed_10m": 2.9
         },
         "daily_units": {
           "time": "iso8601",
@@ -222,34 +157,9 @@
           "ndmi": 0.521
         },
         {
-          "date": "2026-09-14",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-24",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
           "date": "2026-09-29",
           "ndvi": 0.726,
           "ndmi": 0.306
-        },
-        {
-          "date": "2026-10-04",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-09",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-10-14",
@@ -257,29 +167,9 @@
           "ndmi": 0.375
         },
         {
-          "date": "2026-10-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
           "date": "2026-10-24",
           "ndvi": 0.713,
           "ndmi": 0.682
-        },
-        {
-          "date": "2026-10-29",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-03",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-08",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-11-13",
@@ -297,11 +187,6 @@
           "ndmi": 0.257
         },
         {
-          "date": "2026-11-28",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
           "date": "2026-12-03",
           "ndvi": 0.638,
           "ndmi": 0.212
@@ -314,7 +199,7 @@
       "weather": {
         "latitude": 13.743409,
         "longitude": 100.0,
-        "generationtime_ms": 0.2510547637939453,
+        "generationtime_ms": 0.2676248550415039,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -329,13 +214,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-08T16:00",
+          "time": "2026-12-08T16:15",
           "interval": 900,
-          "temperature_2m": 33.0,
-          "relative_humidity_2m": 54,
-          "precipitation": 0.03,
-          "weather_code": 51,
-          "wind_speed_10m": 2.6
+          "temperature_2m": 32.8,
+          "relative_humidity_2m": 55,
+          "precipitation": 0.0,
+          "weather_code": 2,
+          "wind_speed_10m": 2.9
         },
         "daily_units": {
           "time": "iso8601",
@@ -421,29 +306,9 @@
           "ndmi": 0.214
         },
         {
-          "date": "2026-09-14",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-24",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
           "date": "2026-09-29",
           "ndvi": 0.043,
           "ndmi": -0.19
-        },
-        {
-          "date": "2026-10-04",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-10-09",
@@ -454,31 +319,6 @@
           "date": "2026-10-14",
           "ndvi": 0.237,
           "ndmi": -0.066
-        },
-        {
-          "date": "2026-10-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-24",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-29",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-03",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-08",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-11-13",
@@ -494,11 +334,6 @@
           "date": "2026-11-23",
           "ndvi": 0.097,
           "ndmi": -0.071
-        },
-        {
-          "date": "2026-11-28",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-12-03",
@@ -530,34 +365,9 @@
           "ndmi": 0.012
         },
         {
-          "date": "2026-09-14",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-09-24",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
           "date": "2026-09-29",
           "ndvi": 0.515,
           "ndmi": 0.031
-        },
-        {
-          "date": "2026-10-04",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-10-09",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-10-14",
@@ -565,29 +375,9 @@
           "ndmi": 0.189
         },
         {
-          "date": "2026-10-19",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
           "date": "2026-10-24",
           "ndvi": 0.307,
           "ndmi": 0.207
-        },
-        {
-          "date": "2026-10-29",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-03",
-          "ndvi": NaN,
-          "ndmi": NaN
-        },
-        {
-          "date": "2026-11-08",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-11-13",
@@ -603,11 +393,6 @@
           "date": "2026-11-23",
           "ndvi": 0.431,
           "ndmi": -0.016
-        },
-        {
-          "date": "2026-11-28",
-          "ndvi": NaN,
-          "ndmi": NaN
         },
         {
           "date": "2026-12-03",

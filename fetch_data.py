@@ -93,6 +93,20 @@ function evaluatePixel(s) {
   return [0.05, 0.28, 0.68, 1];
 }
 """
+def extract_ring(polygon):
+    """ดึงลิสต์คู่พิกัด [[lon, lat], ...] ออกมาให้เป็นชั้นเดียวเสมอ"""
+    if not polygon:
+        return []
+    ring = polygon[0] if (isinstance(polygon[0], list) and polygon[0] and isinstance(polygon[0][0], list)) else polygon
+    cleaned = [
+        [float(pt[0]), float(pt[1])]
+        for pt in ring
+        if isinstance(pt, (list, tuple)) and len(pt) >= 2
+    ]
+    if len(cleaned) >= 3 and cleaned[0] != cleaned[-1]:
+        cleaned.append(cleaned[0])
+    return cleaned
+
 
 def get_cdse_token():
     """ขอ Access Token จาก Copernicus Data Space Ecosystem (CDSE)"""
@@ -109,8 +123,9 @@ def get_cdse_token():
 
 def get_polygon_bbox(polygon):
     """คำนวณกรอบ Bounding Box [min_lon, min_lat, max_lon, max_lat] จาก polygon"""
-    lons = [pt[0] for pt in polygon]
-    lats = [pt[1] for pt in polygon]
+    ring = extract_ring(polygon)
+    lons = [pt[0] for pt in ring]
+    lats = [pt[1] for pt in ring]
     pad = 0.0015
     return [min(lons) - pad, min(lats) - pad, max(lons) + pad, max(lats) + pad]
 
@@ -122,19 +137,21 @@ def fetch_statistics(token, plot, date_from, date_to):
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
+    ring = extract_ring(plot["polygon"])
     body = {
         "input": {
             "bounds": {
                 "geometry": {
                     "type": "Polygon",
-                    "coordinates": [plot["polygon"]],
+                    "coordinates": [ring],
                 }
             },
             "data": [
                 {
                     "type": "sentinel-2-l2a",
                     "dataFilter": {
-                        "maxCloudCoverage": 80,
+                        "maxCloudCoverage": 90,
+                        "mosaickingOrder": "mostRecent",
                     },
                 }
             ],
@@ -151,7 +168,8 @@ def fetch_statistics(token, plot, date_from, date_to):
         },
     }
     resp = requests.post(url, headers=headers, json=body, timeout=60)
-    resp.raise_for_status()
+    if not resp.ok:
+        raise RuntimeError(f"{resp.status_code} {resp.reason}: {resp.text[:300]}")
     data = resp.json()
 
     series = []
@@ -200,7 +218,7 @@ def fetch_map_image(token, plot, evalscript, date_from, date_to, out_path):
                             "from": f"{date_from}T00:00:00Z",
                             "to": f"{date_to}T23:59:59Z",
                         },
-                        "maxCloudCoverage": 80,
+                        "maxCloudCoverage": 90,
                         "mosaickingOrder": "mostRecent",
                     },
                 }
@@ -223,7 +241,7 @@ def fetch_map_image(token, plot, evalscript, date_from, date_to, out_path):
         with open(out_path, "wb") as f:
             f.write(resp.content)
         return True
-    return False
+    raise RuntimeError(f"{resp.status_code} {resp.reason}: {resp.text[:200]}")
 
 
 def fetch_weather(lat, lon):

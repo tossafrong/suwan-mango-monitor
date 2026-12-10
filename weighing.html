@@ -1283,6 +1283,13 @@
     function bindEvents() {
       window.addEventListener('online', updateSyncBadge);
       window.addEventListener('offline', updateSyncBadge);
+      window.addEventListener('suwan:synced', () => {
+        state = loadState();
+        if (state.logs.length > 0 && state.session.selectedVarieties.length === 0) {
+          state.session.selectedVarieties = [...new Set(state.logs.map(l => l.variety).filter(Boolean))];
+        }
+        renderApp();
+      });
 
       document.getElementById('btnToggleMiniChart').addEventListener('click', () => {
         miniChartOpen = !miniChartOpen;

@@ -1,4 +1,5 @@
-const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSPw5psclzNBRv2jbB-FTQD7hpS1Z4yLr4nxagBMifgvVtzSzsU/exec';
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSPw5psclzNBRv2jbB-FTQD7hpS1Z4yLr4nxagBMifgvVtzSzsU/exec
+';
 
 (function () {
   const WEIGH_KEY = 'suwan_orchard_weighing_v2';
@@ -62,7 +63,7 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
     return res.json();
   }
 
-  async function syncNow() {
+  async function syncNow(showBusy = false) {
     if (!WEB_APP_URL || !WEB_APP_URL.startsWith('https://')) return;
     if (!navigator.onLine) {
       setStatusUI('● ออฟไลน์ (เก็บลงเครื่อง)', 'offline');
@@ -70,7 +71,9 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
     }
     if (isSyncing) return;
     isSyncing = true;
-    setStatusUI('🔄 กำลังซิงค์...', 'online');
+    if (showBusy) setStatusUI('🔄 กำลังซิงค์...', 'online');
+
+    let hasDataChanged = false;
 
     try {
       // 1. PUSH local unsynced Weighing logs & deletions
@@ -85,16 +88,18 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
         : [];
 
       if (unsyncedWeigh.length > 0 || delWeigh.length > 0) {
+        setStatusUI('🔄 กำลังซิงค์...', 'online');
         const pRes = await postPayload({
           type: 'weighing',
           items: unsyncedWeigh,
           deletedIds: delWeigh
         });
         if (pRes && pRes.ok) {
-          if (wState && Array.isArray(wState.logs)) {
+          const freshW = readJSON(WEIGH_KEY, null);
+          if (freshW && Array.isArray(freshW.logs)) {
             const pushedIds = new Set(unsyncedWeigh.map(i => i.id));
-            wState.logs = wState.logs.map(i => pushedIds.has(i.id) ? { ...i, synced: true } : i);
-            writeJSON(WEIGH_KEY, wState);
+            freshW.logs = freshW.logs.map(i => pushedIds.has(i.id) ? { ...i, synced: true } : i);
+            writeJSON(WEIGH_KEY, freshW);
           }
           writeJSON(DEL_WEIGH_KEY, []);
         }
@@ -106,34 +111,44 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
       const unsyncedFin = Array.isArray(fList) ? fList.filter(i => !i.synced) : [];
 
       if (unsyncedFin.length > 0 || delFin.length > 0) {
+        setStatusUI('🔄 กำลังซิงค์...', 'online');
         const fRes = await postPayload({
           type: 'finance',
           items: unsyncedFin,
           deletedIds: delFin
         });
         if (fRes && fRes.ok) {
+          const freshF = readJSON(FIN_KEY, []);
           const pushedIds = new Set(unsyncedFin.map(i => i.id));
-          const updatedFin = fList.map(i => pushedIds.has(i.id) ? { ...i, synced: true } : i);
+          const updatedFin = freshF.map(i => pushedIds.has(i.id) ? { ...i, synced: true } : i);
           writeJSON(FIN_KEY, updatedFin);
           writeJSON(DEL_FIN_KEY, []);
         }
       }
 
-      // 3. PULL latest shared data from Google Sheets
+      // 3. PULL & MERGE (เก็บรายการในเครื่องสะสมไว้เสมอ จนกว่าผู้ใช้จะกดจบรอบ)
       const getRes = await fetch(WEB_APP_URL + '?t=' + Date.now(), { redirect: 'follow' });
       const data = await getRes.json();
 
       if (data && data.ok) {
-        // Merge WeighingLogs for active session date
         const latestWState = readJSON(WEIGH_KEY, null);
         if (latestWState && Array.isArray(data.weighing)) {
-          const activeDate = latestWState.session?.date;
-          const stillDeletedW = new Set(readJSON(DEL_WEIGH_KEY, []));
-          const localUnsyncedW = (latestWState.logs || []).filter(i => !i.synced);
-          const localUnsyncedIds = new Set(localUnsyncedW.map(i => i.id));
+          const activeDate = String(latestWState.session?.date || '');
+          const activeOrchard = String(latestWState.session?.orchardName || '').trim();
+          const stillDeletedW = new Set(readJSON(DEL_WEIGH_KEY, []).map(String));
 
-          const remoteForDate = data.weighing
-            .filter(r => String(r.date) === String(activeDate) && !stillDeletedW.has(String(r.id)) && !localUnsyncedIds.has(String(r.id)))
+          const existingLocalLogs = (latestWState.logs || []).filter(i => !stillDeletedW.has(String(i.id)));
+          const existingIds = new Set(existingLocalLogs.map(i => String(i.id)));
+
+          const newFromServer = data.weighing
+            .filter(r => {
+              const rId = String(r.id || '');
+              if (!rId || existingIds.has(rId) || stillDeletedW.has(rId)) return false;
+              const sameDate = String(r.date || '') === activeDate;
+              const rOrchard = String(r.orchardName || '').trim();
+              const sameOrchard = !activeOrchard || !rOrchard || rOrchard === activeOrchard;
+              return sameDate && sameOrchard;
+            })
             .map(r => ({
               ...r,
               crateNo: Number(r.crateNo) || 0,
@@ -143,19 +158,21 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
               synced: true
             }));
 
-          latestWState.logs = [...remoteForDate, ...localUnsyncedW].sort((a, b) => (a.crateNo || 0) - (b.crateNo || 0));
-          writeJSON(WEIGH_KEY, latestWState);
+          if (newFromServer.length > 0) {
+            latestWState.logs = [...existingLocalLogs, ...newFromServer].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            writeJSON(WEIGH_KEY, latestWState);
+            hasDataChanged = true;
+          }
         }
 
-        // Merge FinanceEntries
         if (Array.isArray(data.finance)) {
           const currentFin = readJSON(FIN_KEY, []);
-          const stillDeletedF = new Set(readJSON(DEL_FIN_KEY, []));
-          const localUnsyncedF = currentFin.filter(i => !i.synced);
-          const localUnsyncedFIds = new Set(localUnsyncedF.map(i => i.id));
+          const stillDeletedF = new Set(readJSON(DEL_FIN_KEY, []).map(String));
+          const localUnsyncedF = currentFin.filter(i => !i.synced && !stillDeletedF.has(String(i.id)));
+          const localUnsyncedFIds = new Set(localUnsyncedF.map(i => String(i.id)));
 
           const remoteFin = data.finance
-            .filter(r => !stillDeletedF.has(String(r.id)) && !localUnsyncedFIds.has(String(r.id)))
+            .filter(r => r.id && !stillDeletedF.has(String(r.id)) && !localUnsyncedFIds.has(String(r.id)))
             .map(r => ({
               ...r,
               amount: Number(r.amount) || 0,
@@ -163,10 +180,16 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
               synced: true
             }));
 
-          writeJSON(FIN_KEY, [...remoteFin, ...localUnsyncedF]);
+          const mergedFin = [...remoteFin, ...localUnsyncedF];
+          if (JSON.stringify(mergedFin) !== JSON.stringify(currentFin)) {
+            writeJSON(FIN_KEY, mergedFin);
+            hasDataChanged = true;
+          }
         }
 
-        window.dispatchEvent(new CustomEvent('suwan:synced'));
+        if (hasDataChanged) {
+          window.dispatchEvent(new CustomEvent('suwan:synced'));
+        }
         setStatusUI('● ออนไลน์ • ซิงค์แล้ว', 'online');
       }
     } catch (err) {
@@ -180,18 +203,18 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
   function schedulePush() {
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
-      syncNow();
-    }, 800);
+      syncNow(true);
+    }, 1000);
   }
 
   window.SuwanSync = { syncNow, schedulePush, trackDelete };
 
-  window.addEventListener('online', () => syncNow());
+  window.addEventListener('online', () => syncNow(true));
   window.addEventListener('offline', () => setStatusUI('● ออฟไลน์ (เก็บลงเครื่อง)', 'offline'));
   window.addEventListener('DOMContentLoaded', () => {
-    syncNow();
+    syncNow(false);
     setInterval(() => {
-      if (navigator.onLine && !document.hidden) syncNow();
-    }, 20000);
+      if (navigator.onLine && !document.hidden) syncNow(false);
+    }, 60000);
   });
 })();

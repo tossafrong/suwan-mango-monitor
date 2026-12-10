@@ -1399,6 +1399,7 @@
       document.getElementById('toastUndoBtn').addEventListener('click', () => {
         if (!state.logs.length) return;
         const removed = state.logs.pop();
+        if (window.SuwanSync) window.SuwanSync.trackDelete('weighing', removed.id);
         renderWeighScreen(); saveState();
         showToast(`ยกเลิกรายการ #${removed.crateNo} แล้ว`, '↩️', false);
       });
@@ -1430,7 +1431,9 @@
           const it = state.logs.find(i => i.id === dBtn.dataset.deleteId);
           if (!it) return;
           openConfirmModal(`ลบรายการ #${it.crateNo}?`, `ต้องการลบ ${it.variety} เบอร์ ${it.grade} (${it.weight} กก.) ใช่หรือไม่?`, () => {
-            state.logs = state.logs.filter(i => i.id !== it.id); renderWeighScreen(); saveState();
+            state.logs = state.logs.filter(i => i.id !== it.id);
+            if (window.SuwanSync) window.SuwanSync.trackDelete('weighing', it.id);
+            renderWeighScreen(); saveState();
           });
         }
       });

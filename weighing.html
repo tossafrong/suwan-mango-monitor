@@ -63,15 +63,16 @@
     </header>
 
     <main class="flex-1 px-4 py-5 space-y-6 pb-28">
-      <!-- 1. วันที่ & น้ำหนักมาตรฐาน -->
+      <!-- 1. วันที่ & น้ำหนักมาตรฐานรวมลัง -->
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="setupDate" class="block text-sm font-bold text-slate-700 mb-1.5">📅 วันที่</label>
           <input type="date" id="setupDate" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-3 text-sm font-bold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none">
         </div>
         <div>
-          <label for="setupStdWeight" class="block text-sm font-bold text-slate-700 mb-1.5">⚖️ มาตรฐาน (กก./ลัง)</label>
-          <input type="number" id="setupStdWeight" step="0.5" min="0.5" value="28" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-3 text-base font-extrabold text-emerald-800 text-center focus:border-emerald-600 focus:bg-white focus:outline-none">
+          <label for="setupStdWeight" class="block text-sm font-bold text-slate-700 mb-1.5">⚖️ ชั่งรวมลัง (กก./ใบ)</label>
+          <input type="number" id="setupStdWeight" step="0.5" min="3.5" value="28" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-3 text-base font-extrabold text-emerald-800 text-center focus:border-emerald-600 focus:bg-white focus:outline-none">
+          <p class="text-[11px] text-slate-500 mt-1 text-center">หักลังใบละ 3 กก. อัตโนมัติ</p>
         </div>
       </div>
 
@@ -184,7 +185,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 id="headerOrchard" class="text-base font-bold truncate leading-tight">สวนคุณสุวรรณ</h1>
-            <span id="syncStatusPill" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">ออฟไลน์</span>
+            <span id="syncStatusPill" title="แตะเพื่อซิงค์ทันที" class="shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">ออฟไลน์</span>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5 text-xs text-slate-400 font-medium truncate">
             <span id="headerDate">-</span>
@@ -200,15 +201,16 @@
         </div>
       </div>
 
-      <!-- Live 3-Metric Bar -->
+      <!-- Live 3-Metric Bar (น้ำหนักเนื้อผลไม้ หักลัง 3 กก./ใบ) -->
       <div class="grid grid-cols-3 divide-x divide-slate-800 bg-slate-900/95 text-center py-2">
         <div class="px-1">
           <p class="text-[11px] text-slate-400 font-medium">ลังรวม</p>
           <p class="text-lg font-extrabold text-white leading-tight"><span id="metricTotalCrates">0</span> <span class="text-xs font-normal text-slate-400">ลัง</span></p>
         </div>
         <div class="px-1">
-          <p class="text-[11px] text-slate-400 font-medium">น้ำหนักรวม</p>
+          <p class="text-[11px] text-emerald-300 font-bold">น้ำหนักเนื้อรวม</p>
           <p class="text-lg font-extrabold text-emerald-400 leading-tight"><span id="metricTotalWeight">0</span> <span class="text-xs font-normal text-slate-400">กก.</span></p>
+          <p class="text-[9px] text-slate-400 leading-none">หักลัง 3 กก./ใบ</p>
         </div>
         <div class="px-1 bg-amber-500/15">
           <p id="metricOurCrateLabel" class="text-[11px] text-amber-300 font-bold truncate">ลังตี๋-ชาติ</p>
@@ -296,18 +298,22 @@
         <div id="weighDestinationContainer" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- 4. น้ำหนัก -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
-        <div class="flex items-center justify-between mb-2">
-          <label for="weighInput" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">4. น้ำหนัก (กก. รวมลังใส่)</label>
+      <!-- 4. น้ำหนักบนตาชั่ง (รวมลัง) -> แสดงน้ำหนักเนื้อสุทธิอัตโนมัติ -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="weighInput" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">4. น้ำหนักชั่งรวมลัง (กก.)</label>
           <button type="button" id="btnResetWeight" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg active:scale-95 transition">
             ↺ รีเซ็ต <span id="resetWeightLabel">28</span> กก.
           </button>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="btnWeightMinus" class="w-14 h-14 shrink-0 bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-2xl rounded-xl active:scale-95 transition flex items-center justify-center">-</button>
-          <input type="number" id="weighInput" step="0.5" min="0.5" value="28" class="flex-1 min-w-0 bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-3 text-2xl font-extrabold text-emerald-800 text-center focus:border-emerald-600 focus:bg-white focus:outline-none">
+          <input type="number" id="weighInput" step="0.5" min="0.5" value="28" class="flex-1 min-w-0 bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-3 text-2xl font-extrabold text-slate-900 text-center focus:border-emerald-600 focus:bg-white focus:outline-none">
           <button type="button" id="btnWeightPlus" class="w-14 h-14 shrink-0 bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-2xl rounded-xl active:scale-95 transition flex items-center justify-center">+</button>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-800">🥭 น้ำหนักเนื้อผลไม้ (หักลัง 3 กก.):</span>
+          <span class="text-base font-extrabold text-emerald-800"><span id="liveNetWeightPreview">25</span> กก.</span>
         </div>
       </div>
 
@@ -327,7 +333,7 @@
         </div>
 
         <button type="button" id="btnSaveCrate" class="w-full py-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white shadow-lg shadow-emerald-600/30 transition flex flex-col items-center justify-center border-b-4 border-emerald-800">
-          <span id="ctaMainTitle" class="text-xl font-extrabold tracking-wide">+1 ลัง (บันทึก <span id="ctaWeightDisplay">28</span> กก. รวมลังใส่)</span>
+          <span id="ctaMainTitle" class="text-xl font-extrabold tracking-wide">+1 ลัง (ชั่ง 28 → เนื้อ 25 กก.)</span>
           <span id="ctaSubDisplay" class="text-xs text-emerald-100 font-medium mt-0.5">เลือกข้อมูลให้ครบก่อนบันทึก</span>
         </button>
       </div>
@@ -349,7 +355,10 @@
 
       <!-- Summary by Variety & Grade -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-        <h2 class="text-base font-extrabold text-slate-800 mb-3">📊 สรุปยอดแยกตามสายพันธุ์และเบอร์</h2>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-extrabold text-slate-800">📊 สรุปยอดเนื้อผลไม้แยกสายพันธุ์</h2>
+          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">หักลัง 3 กก./ใบ</span>
+        </div>
         <div id="summaryVarietyContainer" class="space-y-3"></div>
       </div>
 
@@ -365,7 +374,7 @@
       <!-- Summary by Destination -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold text-slate-800">🚚 สรุปแยกตามปลายทาง</h2>
+          <h2 class="text-base font-extrabold text-slate-800">🚚 สรุปแยกตามปลายทาง (น้ำหนักเนื้อ)</h2>
           <span class="text-xs font-bold text-sky-800 bg-sky-100 px-2.5 py-0.5 rounded-full">แยกกองลงของ</span>
         </div>
         <div id="summaryDestinationContainer" class="space-y-2.5"></div>
@@ -404,7 +413,7 @@
     <!-- =================================================================== -->
     <section id="tabLog" class="hidden flex-1 p-3.5 space-y-3 pb-10">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-sm font-bold text-slate-600">รายการชั่งทั้งหมด (ล่าสุดอยู่บน)</h2>
+        <h2 class="text-sm font-bold text-slate-600">รายการชั่งทั้งหมด (แสดงน้ำหนักเนื้อสุทธิ)</h2>
         <span id="logTotalBadge" class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">0 รายการ</span>
       </div>
       <div id="logListContainer" class="space-y-2.5"></div>
@@ -493,6 +502,7 @@
     const OTHER_CRATE_NAME = 'ลังจับฉ่าย/ลังอื่น';
     const NAM_DOK_MAI_MAN = 'น้ำดอกไม้มัน';
     const DESTINATION_PRESETS = ['ตลาดสี่มุมเมือง', 'ตลาดไท', 'แผงประจำ', 'ขาจร'];
+    const CRATE_TARE_KG = 3; // หักน้ำหนักลังเปล่า 3 กก./ใบ เสมอ
 
     const ALL_PLOTS = [
       { id: 'banrai', name: 'สวนบ้านไร่' },
@@ -524,6 +534,14 @@
     const urlMode = new URLSearchParams(window.location.search).get('mode') || 'owner';
     const activeUserId = localStorage.getItem(USER_STORAGE_KEY) || 'parents';
     const activeProfile = USER_PRIORITY[activeUserId] || USER_PRIORITY.parents;
+
+    function calcNetFromGross(gross) {
+      return Math.max(0, Number(gross || 0) - CRATE_TARE_KG);
+    }
+
+    function getItemNetWeight(item) {
+      return calcNetFromGross(item.weight);
+    }
 
     function getOrderedPlotNames() {
       const first = ALL_PLOTS.filter(p => activeProfile.ids.includes(p.id)).map(p => p.name);
@@ -634,14 +652,14 @@
 
     function updateSyncBadge() {
       const el = document.getElementById('syncStatusPill');
-      if (!el) return;
+      if (!el || (window.SuwanSync && window.SuwanSync.isSyncing)) return;
       const pending = state.logs.filter(i => !i.synced).length;
       if (navigator.onLine) {
-        el.textContent = pending > 0 ? `ออนไลน์ • รอซิงค์ ${pending}` : 'ออนไลน์ • พร้อม';
-        el.className = 'shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        el.textContent = pending > 0 ? `ออนไลน์ • รอซิงค์ ${pending}` : '● ออนไลน์ • ซิงค์แล้ว';
+        el.className = 'shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
       } else {
         el.textContent = pending > 0 ? `ออฟไลน์ • เก็บไว้ ${pending}` : 'ออฟไลน์';
-        el.className = 'shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        el.className = 'shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
       }
     }
 
@@ -674,11 +692,9 @@
 
       const avgPerBucket = timedLogs.length / buckets.length;
       const peakBucket = buckets.reduce((best, b) => (b.count > best.count ? b : best), buckets[0]);
-
       const spanHours = Math.max((timedLogs[timedLogs.length - 1].ts - timedLogs[0].ts) / 3600000, 0.25);
       const cratesPerHour = timedLogs.length / spanHours;
 
-      // Recent pace (last 5 intervals, ignore breaks > 10 min)
       let recentSecPerCrate = null;
       if (timedLogs.length >= 2) {
         const recent = timedLogs.slice(-6);
@@ -726,14 +742,10 @@
           <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1.2" />
           <text x="4" y="${padT + 4}" font-size="10" fill="#64748b" font-weight="700">${maxVal}</text>
           <text x="4" y="${padT + plotH + 3}" font-size="10" fill="#64748b" font-weight="700">0</text>
-
-          <!-- Average dashed line -->
           <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
           <text x="${W - padR}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" fill="#64748b" font-weight="700">เฉลี่ย ${data.avgPerBucket.toFixed(1)} ลัง/15น.</text>
-
           ${areaPts ? `<polygon points="${areaPts}" fill="#10b981" fill-opacity="0.12" />` : ''}
           ${n > 1 ? `<polyline points="${polylinePts}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />` : ''}
-
           ${points.map((p, i) => {
             const isFast = p.count >= data.avgPerBucket;
             const fill = isFast ? '#059669' : '#f97316';
@@ -843,7 +855,6 @@
       document.getElementById('setupFeedOffset').value = state.session.feedOffset ?? 3;
       document.getElementById('setupAutoPrint').checked = Boolean(state.session.autoPrint);
 
-      // Quick Orchard Chips ordered by active user
       const quickEl = document.getElementById('quickOrchardChips');
       quickEl.innerHTML = getOrderedPlotNames().map(name => `
         <button type="button" data-quick-orchard="${name}" class="quick-orchard-btn text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-300 active:scale-95 transition">
@@ -906,11 +917,11 @@
       document.getElementById('metricOurCrateLabel').textContent = OUR_CRATE_NAME;
 
       const totalCrates = state.logs.length;
-      const totalWeight = state.logs.reduce((sum, item) => sum + Number(item.weight), 0);
+      const totalNetWeight = state.logs.reduce((sum, item) => sum + getItemNetWeight(item), 0);
       const ourCrates = state.logs.filter(item => item.crateOwner === OUR_CRATE_NAME).length;
 
       document.getElementById('metricTotalCrates').textContent = totalCrates.toLocaleString();
-      document.getElementById('metricTotalWeight').textContent = formatWeight(totalWeight);
+      document.getElementById('metricTotalWeight').textContent = formatWeight(totalNetWeight);
       document.getElementById('metricOurCrates').textContent = ourCrates.toLocaleString();
       document.getElementById('tabLogCount').textContent = totalCrates;
       updateSyncBadge();
@@ -997,10 +1008,12 @@
     }
 
     function updateCTADisplay() {
-      const w = state.weighForm.weight || 0;
-      document.getElementById('ctaMainTitle').innerHTML = state.session.autoPrint
-        ? `+1 ลัง (บันทึก + ปริ้น <span id="ctaWeightDisplay">${w}</span> กก. รวมลังใส่)`
-        : `+1 ลัง (บันทึก <span id="ctaWeightDisplay">${w}</span> กก. รวมลังใส่)`;
+      const gross = parseFloat(state.weighForm.weight) || 0;
+      const net = calcNetFromGross(gross);
+      document.getElementById('liveNetWeightPreview').textContent = formatWeight(net);
+      document.getElementById('ctaMainTitle').textContent = state.session.autoPrint
+        ? `+1 ลัง (ชั่ง ${formatWeight(gross)} → เนื้อ ${formatWeight(net)} กก. + ปริ้น)`
+        : `+1 ลัง (ชั่ง ${formatWeight(gross)} → เนื้อ ${formatWeight(net)} กก.)`;
       const bagText = state.weighForm.variety === NAM_DOK_MAI_MAN ? ` (${state.weighForm.bagging})` : '';
       document.getElementById('ctaSubDisplay').textContent = `${state.weighForm.variety}${bagText} • เบอร์ ${state.weighForm.grade} • ${state.weighForm.crateOwner} → ${state.weighForm.destination || ''}`;
     }
@@ -1021,20 +1034,24 @@
 
       const varietyGroups = {}, ownerCounts = {}, destGroups = {};
       state.logs.forEach(item => {
+        const netW = getItemNetWeight(item);
+        const grossW = Number(item.weight) || 0;
         const vKey = item.variety === NAM_DOK_MAI_MAN ? `${item.variety} (${item.bagging})` : item.variety;
-        if (!varietyGroups[vKey]) varietyGroups[vKey] = { totalCrates: 0, totalWeight: 0, grades: {} };
+        if (!varietyGroups[vKey]) varietyGroups[vKey] = { totalCrates: 0, totalNet: 0, totalGross: 0, grades: {} };
         varietyGroups[vKey].totalCrates += 1;
-        varietyGroups[vKey].totalWeight += Number(item.weight);
-        if (!varietyGroups[vKey].grades[item.grade]) varietyGroups[vKey].grades[item.grade] = { crates: 0, weight: 0 };
+        varietyGroups[vKey].totalNet += netW;
+        varietyGroups[vKey].totalGross += grossW;
+        if (!varietyGroups[vKey].grades[item.grade]) varietyGroups[vKey].grades[item.grade] = { crates: 0, netWeight: 0, grossWeight: 0 };
         varietyGroups[vKey].grades[item.grade].crates += 1;
-        varietyGroups[vKey].grades[item.grade].weight += Number(item.weight);
+        varietyGroups[vKey].grades[item.grade].netWeight += netW;
+        varietyGroups[vKey].grades[item.grade].grossWeight += grossW;
 
         ownerCounts[item.crateOwner] = (ownerCounts[item.crateOwner] || 0) + 1;
 
         const destKey = (item.destination || state.session.destination || 'ไม่ระบุปลายทาง').trim();
-        if (!destGroups[destKey]) destGroups[destKey] = { crates: 0, weight: 0, owners: {} };
+        if (!destGroups[destKey]) destGroups[destKey] = { crates: 0, netWeight: 0, owners: {} };
         destGroups[destKey].crates += 1;
-        destGroups[destKey].weight += Number(item.weight);
+        destGroups[destKey].netWeight += netW;
         destGroups[destKey].owners[item.crateOwner] = (destGroups[destKey].owners[item.crateOwner] || 0) + 1;
       });
 
@@ -1042,12 +1059,12 @@
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
           <div class="flex items-center justify-between pb-2 mb-1 border-b border-slate-200">
             <h3 class="font-extrabold text-emerald-800 text-sm">${vName}</h3>
-            <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">รวม ${data.totalCrates} ลัง (${formatWeight(data.totalWeight)} กก.)</span>
+            <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">รวม ${data.totalCrates} ลัง (เนื้อ ${formatWeight(data.totalNet)} กก.)</span>
           </div>
           <div>${Object.entries(data.grades).map(([g, gd]) => `
             <div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100 last:border-0">
               <span class="font-semibold text-slate-700">เบอร์ ${g}</span>
-              <span class="font-bold text-slate-900">${gd.crates} ลัง <span class="text-slate-400 font-normal">(${formatWeight(gd.weight)} กก.)</span></span>
+              <span class="font-bold text-slate-900">${gd.crates} ลัง <span class="text-emerald-700 font-extrabold">(เนื้อ ${formatWeight(gd.netWeight)} กก.)</span></span>
             </div>`).join('')}</div>
         </div>`).join('');
 
@@ -1070,7 +1087,7 @@
           <div class="bg-sky-50/70 rounded-xl p-3 border border-sky-200">
             <div class="flex items-center justify-between gap-2">
               <span class="font-extrabold text-sky-950 text-sm">🚚 ${destName}</span>
-              <span class="text-xs font-extrabold bg-sky-700 text-white px-2.5 py-1 rounded-lg shrink-0">${dData.crates} ลัง (${formatWeight(dData.weight)} กก.)</span>
+              <span class="text-xs font-extrabold bg-sky-700 text-white px-2.5 py-1 rounded-lg shrink-0">${dData.crates} ลัง (เนื้อ ${formatWeight(dData.netWeight)} กก.)</span>
             </div>
             <p class="text-[11px] font-semibold text-slate-700 mt-1.5">${ownersTxt}</p>
           </div>`;
@@ -1081,7 +1098,8 @@
 
     function generateLineReportText(varietyGroups, sortedOwners, destGroups) {
       const totalCrates = state.logs.length;
-      const totalWeight = state.logs.reduce((s, i) => s + Number(i.weight), 0);
+      const totalNetWeight = state.logs.reduce((s, i) => s + getItemNetWeight(i), 0);
+      const totalGrossWeight = state.logs.reduce((s, i) => s + Number(i.weight || 0), 0);
       const destList = Object.keys(destGroups).join(', ') || 'ไม่ระบุปลายทาง';
       const lines = [
         `📋 สรุปยอดชั่งผลไม้`,
@@ -1091,11 +1109,12 @@
         `━━━━━━━━━━━━━━━`
       ];
       Object.entries(varietyGroups).forEach(([vName, data]) => {
-        lines.push(`🥭 ${vName} (รวม ${data.totalCrates} ลัง / ${formatWeight(data.totalWeight)} กก. รวมลังใส่)`);
-        Object.entries(data.grades).forEach(([g, gd]) => lines.push(`  • เบอร์ ${g}: ${gd.crates} ลัง (${formatWeight(gd.weight)} กก.)`));
+        lines.push(`🥭 ${vName} (รวม ${data.totalCrates} ลัง / เนื้อ ${formatWeight(data.totalNet)} กก.)`);
+        Object.entries(data.grades).forEach(([g, gd]) => lines.push(`  • เบอร์ ${g}: ${gd.crates} ลัง (เนื้อ ${formatWeight(gd.netWeight)} กก.)`));
       });
       lines.push(`━━━━━━━━━━━━━━━`);
-      lines.push(`✅ ยอดรวมทั้งหมด: ${totalCrates} ลัง (${formatWeight(totalWeight)} กก. รวมลังใส่)`);
+      lines.push(`✅ ยอดรวมทั้งหมด: ${totalCrates} ลัง`);
+      lines.push(`⚖️ น้ำหนักเนื้อผลไม้รวม: ${formatWeight(totalNetWeight)} กก. (ชั่งรวมลัง ${formatWeight(totalGrossWeight)} กก. / หักลังใบละ 3 กก.)`);
       lines.push(``);
       lines.push(`📦 สรุปยอดลังรวม:`);
       sortedOwners.forEach(([o, c]) => lines.push(`${o === OUR_CRATE_NAME ? '🟠 ' : '• '}${o}: ${c} ใบ${o === OUR_CRATE_NAME ? ' *(ต้องตามคืน)*' : ''}`));
@@ -1112,6 +1131,8 @@
       container.innerHTML = [...state.logs].reverse().map(item => {
         const isOurs = item.crateOwner === OUR_CRATE_NAME;
         const bagBadge = item.variety === NAM_DOK_MAI_MAN ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${item.bagging === 'ห่อ' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${item.bagging}</span>` : '';
+        const netW = getItemNetWeight(item);
+        const grossW = Number(item.weight) || 0;
         return `
           <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -1130,8 +1151,8 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <div class="text-right">
-                <p class="text-lg font-extrabold text-emerald-700 leading-none">${formatWeight(Number(item.weight))}</p>
-                <p class="text-[10px] text-slate-400 font-semibold">กก.</p>
+                <p class="text-lg font-extrabold text-emerald-700 leading-none">${formatWeight(netW)} <span class="text-xs">กก.</span></p>
+                <p class="text-[10px] text-slate-400 font-semibold mt-0.5">รวมลัง ${formatWeight(grossW)}</p>
               </div>
               <button type="button" data-print-id="${item.id}" class="print-log-btn w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center active:scale-95">🖨️</button>
               <button type="button" data-delete-id="${item.id}" class="delete-log-btn w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center active:scale-95">✕</button>
@@ -1151,6 +1172,8 @@
       const isOurs = item.crateOwner === OUR_CRATE_NAME;
       const heightMm = Math.max(20, Number(state.session.stickerHeight) || 40);
       const feedMm = Math.max(0, Number(state.session.feedOffset) || 0);
+      const netW = getItemNetWeight(item);
+      const grossW = Number(item.weight) || 0;
       return `
         <div class="sticker-card bg-white text-black border border-dashed border-slate-400 flex flex-col justify-between box-border" style="font-family: 'Prompt', sans-serif; min-height: ${heightMm}mm; padding: 2.5mm 3mm; margin-bottom: ${feedMm}mm;">
           <div class="flex items-center justify-between border-b-2 border-black pb-1">
@@ -1165,10 +1188,10 @@
             </div>
           </div>
           <div class="flex items-baseline justify-between border-t-2 border-black pt-1">
-            <div><span class="text-xl font-extrabold leading-none">${formatWeight(Number(item.weight))}</span><span class="text-xs font-extrabold"> กก.</span></div>
+            <div><span class="text-xl font-extrabold leading-none">${formatWeight(netW)}</span><span class="text-xs font-extrabold"> กก.(เนื้อ)</span></div>
             <span class="text-[11px] font-extrabold ${isOurs ? 'bg-black text-white px-1.5 py-0.5 rounded' : ''}">${isOurs ? '★ ' : ''}${item.crateOwner}</span>
           </div>
-          <div class="mt-1 flex items-center justify-between text-[10px] font-bold text-slate-800"><span>${dateStr}</span><span>${item.timestamp}</span></div>
+          <div class="mt-1 flex items-center justify-between text-[10px] font-bold text-slate-800"><span>${dateStr} • รวมลัง ${formatWeight(grossW)}</span><span>${item.timestamp}</span></div>
         </div>`;
     }
 
@@ -1176,7 +1199,8 @@
       const orchard = state.session.orchardName.trim() || 'ไม่ระบุสวน';
       const destText = (state.session.destination || '').trim() || 'ไม่ระบุปลายทาง';
       const totalCrates = state.logs.length;
-      const totalWeight = state.logs.reduce((s, i) => s + Number(i.weight), 0);
+      const totalNetWeight = state.logs.reduce((s, i) => s + getItemNetWeight(i), 0);
+      const totalGrossWeight = state.logs.reduce((s, i) => s + Number(i.weight || 0), 0);
       return `
         <div class="bg-white text-black p-3" style="font-family: 'Prompt', sans-serif;">
           <div class="text-center border-b-2 border-black pb-2 mb-2">
@@ -1190,8 +1214,8 @@
           <div class="mt-2 pt-2 border-t-2 border-black flex justify-between items-baseline">
             <span class="text-sm font-extrabold">รวมทั้งหมด</span>
             <div class="text-right">
-              <div class="text-base font-extrabold">${totalCrates} ลัง</div>
-              <div class="text-xs font-bold">${formatWeight(totalWeight)} กก. (รวมลังใส่)</div>
+              <div class="text-base font-extrabold">${totalCrates} ลัง • เนื้อ ${formatWeight(totalNetWeight)} กก.</div>
+              <div class="text-xs font-bold">(ชั่งรวมลัง ${formatWeight(totalGrossWeight)} กก. / หักลังใบละ 3 กก.)</div>
             </div>
           </div>
         </div>`;
@@ -1237,7 +1261,7 @@
     function triggerRawBTIntent() {
       const orchard = state.session.orchardName.trim() || 'ไม่ระบุสวน';
       const items = activePrintJob?.type === 'sticker' ? [activePrintJob.item] : state.logs;
-      const payload = items.map(i => `${orchard} #${i.crateNo}\n${i.variety} เบอร์ ${i.grade}\n${formatWeight(Number(i.weight))} กก. | ${i.crateOwner}\n\n`).join('');
+      const payload = items.map(i => `${orchard} #${i.crateNo}\n${i.variety} เบอร์ ${i.grade}\nเนื้อ ${formatWeight(getItemNetWeight(i))} กก. (รวมลัง ${formatWeight(Number(i.weight))}) | ${i.crateOwner}\n\n`).join('');
       window.location.href = 'rawbt:' + encodeURIComponent(payload);
       showToast('ส่งคำสั่งไปที่ RawBT แล้ว', '⚡', false);
     }
@@ -1247,10 +1271,11 @@
     // =========================================================================
     function saveCurrentCrate() {
       const weightVal = parseFloat(state.weighForm.weight);
-      if (isNaN(weightVal) || weightVal <= 0) {
-        showToast('กรุณาระบุน้ำหนักให้ถูกต้อง', '⚠️', false);
+      if (isNaN(weightVal) || weightVal <= CRATE_TARE_KG) {
+        showToast(`น้ำหนักชั่งรวมลังต้องมากกว่า ${CRATE_TARE_KG} กก.`, '⚠️', false);
         return null;
       }
+      const netVal = calcNetFromGross(weightVal);
       const now = new Date();
       const nextNo = state.logs.length > 0 ? state.logs[state.logs.length - 1].crateNo + 1 : 1;
       const newEntry = {
@@ -1265,6 +1290,7 @@
         grade: state.weighForm.grade,
         crateOwner: state.weighForm.crateOwner,
         weight: weightVal,
+        netWeight: netVal,
         recordedBy: activeProfile.label,
         synced: false
       };
@@ -1273,7 +1299,7 @@
       if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
       renderWeighScreen();
       saveState();
-      showToast(`บันทึก #${nextNo}: ${newEntry.variety} เบอร์ ${newEntry.grade} (${weightVal} กก.)`, '✅', true);
+      showToast(`บันทึก #${nextNo}: ${newEntry.variety} เบอร์ ${newEntry.grade} (เนื้อ ${formatWeight(netVal)} กก.)`, '✅', true);
       return newEntry;
     }
 
@@ -1288,7 +1314,7 @@
         if (state.logs.length > 0 && state.session.selectedVarieties.length === 0) {
           state.session.selectedVarieties = [...new Set(state.logs.map(l => l.variety).filter(Boolean))];
         }
-        renderApp();
+        if (state.screen === 'weigh') renderWeighScreen();
       });
 
       document.getElementById('btnToggleMiniChart').addEventListener('click', () => {
@@ -1301,7 +1327,7 @@
       document.getElementById('setupOrchard').addEventListener('input', e => { state.session.orchardName = e.target.value; saveState(); });
       document.getElementById('setupStdWeight').addEventListener('input', e => {
         const val = parseFloat(e.target.value);
-        if (!isNaN(val) && val > 0) { state.session.standardWeight = val; state.weighForm.weight = val; saveState(); }
+        if (!isNaN(val) && val > CRATE_TARE_KG) { state.session.standardWeight = val; state.weighForm.weight = val; saveState(); }
       });
       document.getElementById('setupStickerWidth').addEventListener('change', e => { state.session.stickerWidth = parseInt(e.target.value, 10) || 57; printPaperWidth = `${state.session.stickerWidth}mm`; saveState(); });
       document.getElementById('setupStickerHeight').addEventListener('input', e => { const h = parseFloat(e.target.value); if (!isNaN(h) && h >= 20) { state.session.stickerHeight = h; saveState(); } });
@@ -1389,7 +1415,7 @@
 
       const weighInput = document.getElementById('weighInput');
       weighInput.addEventListener('input', e => { state.weighForm.weight = parseFloat(e.target.value) || 0; updateCTADisplay(); });
-      document.getElementById('btnWeightMinus').addEventListener('click', () => { state.weighForm.weight = Math.max(0.5, (parseFloat(state.weighForm.weight) || 0) - 1); weighInput.value = state.weighForm.weight; updateCTADisplay(); });
+      document.getElementById('btnWeightMinus').addEventListener('click', () => { state.weighForm.weight = Math.max(3.5, (parseFloat(state.weighForm.weight) || 0) - 1); weighInput.value = state.weighForm.weight; updateCTADisplay(); });
       document.getElementById('btnWeightPlus').addEventListener('click', () => { state.weighForm.weight = (parseFloat(state.weighForm.weight) || 0) + 1; weighInput.value = state.weighForm.weight; updateCTADisplay(); });
       document.getElementById('btnResetWeight').addEventListener('click', () => { state.weighForm.weight = state.session.standardWeight; weighInput.value = state.session.standardWeight; updateCTADisplay(); });
 
@@ -1437,7 +1463,7 @@
         if (dBtn) {
           const it = state.logs.find(i => i.id === dBtn.dataset.deleteId);
           if (!it) return;
-          openConfirmModal(`ลบรายการ #${it.crateNo}?`, `ต้องการลบ ${it.variety} เบอร์ ${it.grade} (${it.weight} กก.) ใช่หรือไม่?`, () => {
+          openConfirmModal(`ลบรายการ #${it.crateNo}?`, `ต้องการลบ ${it.variety} เบอร์ ${it.grade} (เนื้อ ${formatWeight(getItemNetWeight(it))} กก.) ใช่หรือไม่?`, () => {
             state.logs = state.logs.filter(i => i.id !== it.id);
             if (window.SuwanSync) window.SuwanSync.trackDelete('weighing', it.id);
             renderWeighScreen(); saveState();
@@ -1458,6 +1484,6 @@
 
     window.addEventListener('DOMContentLoaded', () => { bindEvents(); renderApp(); });
   </script>
-  <script src="sync.js?v=3"></script>
+  <script src="sync.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบชั่งผลไม้ & คุมลัง (สวนคุณสุวรรณ)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'sans-serif'] },
+          colors: { line: '#06C755' }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    @media print {
+      @page { margin: 0; }
+      body { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; }
+      #setupScreen, #weighScreen, #toastContainer, #confirmModal, .no-print { display: none !important; }
+      #printModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; inset: auto !important; }
+      #printModalCard { box-shadow: none !important; border: none !important; max-width: none !important; width: 100% !important; max-height: none !important; overflow: visible !important; border-radius: 0 !important; padding: 0 !important; }
+      #printPreviewViewport { background: #fff !important; padding: 0 !important; overflow: visible !important; max-height: none !important; }
+      #printArea { box-shadow: none !important; border: none !important; margin: 0 auto !important; }
+      .sticker-card { page-break-after: always; break-after: page; border: none !important; box-shadow: none !important; margin: 0 !important; }
+      .sticker-card:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col selection:bg-emerald-200">
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: ตั้งค่าเปิดรอบงาน (SETUP SCREEN)                              -->
+  <!-- ===================================================================== -->
+  <div id="setupScreen" class="hidden flex-1 flex flex-col max-w-lg w-full mx-auto bg-white shadow-sm min-h-screen">
+    <header class="bg-emerald-700 text-white px-5 py-5 rounded-b-3xl shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p id="setupModeSubtitle" class="text-emerald-200 text-xs font-medium tracking-wide">ระบบชั่งหน้าสวน & คุมลัง (Offline)</p>
+          <h1 class="text-xl font-bold mt-0.5">ตั้งค่าเปิดรอบงาน</h1>
+        </div>
+        <a href="index.html" class="bg-emerald-800/80 hover:bg-emerald-900 text-emerald-100 text-xs px-3 py-2 rounded-xl font-bold border border-emerald-600 transition">
+          🏠 หน้าแรก
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 space-y-6 pb-28">
+      <!-- 1. วันที่ & น้ำหนักมาตรฐาน -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="setupDate" class="block text-sm font-bold text-slate-700 mb-1.5">📅 วันที่</label>
+          <input type="date" id="setupDate" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-3 text-sm font-bold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none">
+        </div>
+        <div>
+          <label for="setupStdWeight" class="block text-sm font-bold text-slate-700 mb-1.5">⚖️ มาตรฐาน (กก./ลัง)</label>
+          <input type="number" id="setupStdWeight" step="0.5" min="0.5" value="28" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-3 text-base font-extrabold text-emerald-800 text-center focus:border-emerald-600 focus:bg-white focus:outline-none">
+        </div>
+      </div>
+
+      <!-- 2. ชื่อสวน / แหล่งรับซื้อ -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="setupOrchard" class="block text-sm font-bold text-slate-700">🏡 ชื่อสวน / แหล่งรับซื้อ</label>
+          <span id="setupUserHint" class="text-[11px] font-bold text-emerald-700"></span>
+        </div>
+        <div id="quickOrchardChips" class="flex flex-wrap gap-1.5"></div>
+        <input type="text" id="setupOrchard" placeholder="เช่น สวนลุงสมชาย, สวนบ้านไร่" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none">
+      </div>
+
+      <!-- 2.5 ปลายทาง -->
+      <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="setupDestination" class="block text-sm font-bold text-sky-950">🚚 ปลายทางส่งของวันนี้ (เลือกได้หลายที่)</label>
+          <span class="text-[11px] font-bold text-sky-700">จิ้มเลือกหรือพิมพ์เพิ่ม</span>
+        </div>
+        <div id="destinationPresetChips" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2">
+          <input type="text" id="setupDestination" placeholder="พิมพ์ปลายทางเพิ่ม เช่น แผงเจ๊เอ" class="flex-1 bg-white border-2 border-sky-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:border-sky-600 focus:outline-none">
+          <button type="button" id="btnAddDestination" class="bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl active:scale-95 transition whitespace-nowrap">
+            + เพิ่มที่ส่ง
+          </button>
+        </div>
+        <p id="selectedDestinationsHint" class="text-[11px] font-semibold text-sky-800">ปลายทางที่เปิดใช้: -</p>
+      </div>
+
+      <!-- 3. เลือกสายพันธุ์ -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">🥭 เลือกสายพันธุ์ที่จะเก็บวันนี้</h2>
+          <span id="selectedVarietyCountBadge" class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">เลือกแล้ว 0</span>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5">
+          <p class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2.5">🟢 ฝรั่ง (Guava)</p>
+          <div id="guavaChipsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+          <p class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-2.5">🟡 มะม่วง (Mango)</p>
+          <div id="mangoChipsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 4. เจ้าของลัง -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">📦 เจ้าของลังที่ใช้ในวันนี้</h2>
+          <span class="text-xs text-slate-500">เลือกไว้คุมลังตี๋-ชาติ</span>
+        </div>
+        <div id="crateOwnerChipsContainer" class="flex flex-wrap gap-2"></div>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="customCrateOwnerInput" placeholder="เพิ่มเจ้าลัง เช่น ลังเจ๊เอ, ลังเฮียบี" class="flex-1 bg-slate-50 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:border-emerald-600 focus:bg-white focus:outline-none">
+          <button type="button" id="btnAddCrateOwner" class="bg-slate-800 text-white font-bold text-sm px-4 py-2.5 rounded-xl active:scale-95 transition whitespace-nowrap">
+            + เพิ่มเจ้าลัง
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. ตั้งค่าสติกเกอร์ -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">🏷️ ระยะสติกเกอร์ & การดันกระดาษ</h2>
+          <span class="text-[11px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">จูนหน้างาน</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="setupStickerWidth" class="block text-[11px] font-bold text-slate-600 mb-1">กว้าง (มม.)</label>
+            <select id="setupStickerWidth" class="w-full bg-white border-2 border-slate-300 rounded-xl px-2 py-2.5 text-sm font-bold text-slate-900 focus:border-emerald-600 focus:outline-none">
+              <option value="57">57 mm</option>
+              <option value="58">58 mm</option>
+              <option value="80">80 mm</option>
+            </select>
+          </div>
+          <div>
+            <label for="setupStickerHeight" class="block text-[11px] font-bold text-slate-600 mb-1">สูงดวง (มม.)</label>
+            <input type="number" id="setupStickerHeight" step="1" min="20" max="150" value="40" class="w-full bg-white border-2 border-slate-300 rounded-xl px-2 py-2.5 text-sm font-bold text-slate-900 text-center focus:border-emerald-600 focus:outline-none">
+          </div>
+          <div>
+            <label for="setupFeedOffset" class="block text-[11px] font-bold text-slate-600 mb-1">ดันเพิ่ม/ช่อง (มม.)</label>
+            <input type="number" id="setupFeedOffset" step="1" min="0" max="60" value="3" class="w-full bg-white border-2 border-slate-300 rounded-xl px-2 py-2.5 text-sm font-bold text-emerald-800 text-center focus:border-emerald-600 focus:outline-none">
+          </div>
+        </div>
+        <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
+          <div>
+            <span class="block text-xs font-bold text-slate-800">บันทึกแล้วปริ้นสติกเกอร์อัตโนมัติ</span>
+            <span class="block text-[11px] text-slate-500">กดปุ่มหลักปุ่มเดียว เซฟแล้วเด้งหน้าปริ้นทันที</span>
+          </div>
+          <input type="checkbox" id="setupAutoPrint" class="w-5 h-5 accent-emerald-600 rounded">
+        </label>
+      </div>
+    </main>
+
+    <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white/95 backdrop-blur border-t border-slate

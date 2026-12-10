@@ -629,6 +629,7 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (window.SuwanSync) window.SuwanSync.schedulePush();
     }
 
     function updateSyncBadge() {

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>มะม่วงสวนคุณสุวรรณ — ระบบจัดการสวน & รับซื้อ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-emerald-800 text-white px-5 pt-7 pb-10 rounded-b-[2rem] shadow-md">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div>
+        <p class="text-emerald-200 text-[11px] font-semibold tracking-wide">SUWAN MANGO FARM SYSTEM</p>
+        <h1 class="text-2xl font-extrabold mt-0.5">🥭 มะม่วงสวนคุณสุวรรณ</h1>
+      </div>
+      <div id="netBadge" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-900/80 text-emerald-200 border border-emerald-600/60">
+        ● ออนไลน์
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 -mt-6 pb-10 space-y-4">
+
+    <!-- เลือกผู้ใช้งาน (จำไว้ในเครื่อง และใช้เรียงสวนของตัวเองขึ้นก่อนทุกหน้า) -->
+    <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-700">👤 ผู้ใช้งานเครื่องนี้ (เรียงสวนตัวเองขึ้นก่อน)</span>
+        <span class="text-[11px] text-slate-400">ดูและแก้ได้ทุกสวน</span>
+      </div>
+      <div id="userSelector" class="grid grid-cols-3 gap-2">
+        <!-- Rendered by JS -->
+      </div>
+      <div id="priorityHint" class="text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl px-3 py-2 font-medium">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 1. โหมดเจ้าของสวน -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Owner Mode</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1">🏡 โหมดเจ้าของสวน</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5">
+        <a href="dashboard.html" class="flex items-center justify-between p-4 rounded-2xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200 transition active:scale-[0.98]">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-700 text-white text-xl flex items-center justify-center shrink-0">🛰️</div>
+            <div>
+              <p class="font-bold text-slate-900 text-sm">แดชบอร์ดแปลง & พยากรณ์อากาศ</p>
+              <p class="text-xs text-slate-500">ดูค่า NDVI / NDMI และฝนล่วงหน้าทุกแปลง</p>
+            </div>
+          </div>
+          <span class="text-emerald-700 font-bold text-lg">→</span>
+        </a>
+
+        <a href="finance.html" class="flex items-center justify-between p-4 rounded-2xl bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200 transition active:scale-[0.98]">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-500 text-slate-950 text-xl flex items-center justify-center shrink-0">💰</div>
+            <div>
+              <p class="font-bold text-slate-900 text-sm">รายรับ-รายจ่าย & ต้นทุนสวน</p>
+              <p class="text-xs text-slate-500">บันทึกค่าปุ๋ย ยา ค่าแรง ยอดขาย แยกตามแปลง</p>
+            </div>
+          </div>
+          <span class="text-amber-700 font-bold text-lg">→</span>
+        </a>
+
+        <a href="weighing.html?mode=owner" class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition active:scale-[0.98]">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-slate-800 text-white text-xl flex items-center justify-center shrink-0">⚖️</div>
+            <div>
+              <p class="font-bold text-slate-900 text-sm">ชั่งผลผลิตสวนเรา</p>
+              <p class="text-xs text-slate-500">ตั้งชื่อสวนหลักให้อัตโนมัติ พร้อมกราฟความเร็ว 15 นาที</p>
+            </div>
+          </div>
+          <span class="text-slate-600 font-bold text-lg">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. โหมดรับซื้อ / หน้างาน -->
+    <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full">Buyer & Field Mode</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1">🚚 โหมดรับซื้อ / หน้างาน</h2>
+        </div>
+        <span class="text-xs text-slate-400 font-medium">ใช้ Offline ได้</span>
+      </div>
+
+      <a href="weighing.html?mode=buyer" class="flex items-center justify-between p-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white shadow-md shadow-sky-600/20 transition active:scale-[0.98]">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-white/15 text-2xl flex items-center justify-center shrink-0">📦</div>
+          <div>
+            <p class="font-extrabold text-base">เริ่มรอบรับซื้อ & ชั่งน้ำหนัก</p>
+            <p class="text-xs text-sky-100 mt-0.5">คุมลังตี๋-ชาติ • กราฟความเร็ว 15 นาที • ปริ้นสติกเกอร์</p>
+          </div>
+        </div>
+        <span class="font-extrabold text-xl">→</span>
+      </a>
+    </section>
+
+  </main>
+
+  <script>
+    const USER_STORAGE_KEY = 'suwan_active_user';
+    const USER_PROFILES = {
+      aum_fern: {
+        id: 'aum_fern',
+        label: 'พี่อั้ม-พี่เฟิร์น',
+        priorityIds: ['banrai', 'thamai'],
+        priorityNames: 'สวนบ้านไร่, สวนท่าไม้'
+      },
+      parents: {
+        id: 'parents',
+        label: 'พ่อ-แม่',
+        priorityIds: ['bankum', 'lamnam', 'thamnob'],
+        priorityNames: 'สวนบ้านกุ่ม, สวนมะม่วงลำน้ำ, สวนทำนบ'
+      },
+      frong: {
+        id: 'frong',
+        label: 'ฟรองซ์ (รวม)',
+        priorityIds: ['banrai', 'thamai', 'bankum', 'lamnam', 'thamnob'],
+        priorityNames: 'ทุกแปลง (5 แปลง)'
+      }
+    };
+
+    let activeUser = localStorage.getItem(USER_STORAGE_KEY) || 'parents';
+    if (!USER_PROFILES[activeUser]) activeUser = 'parents';
+
+    function renderUsers() {
+      const container = document.getElementById('userSelector');
+      container.innerHTML = Object.values(USER_PROFILES).map(u => {
+        const isActive = u.id === activeUser;
+        const cls = isActive
+          ? 'bg-emerald-700 text-white border-emerald-800 shadow-sm'
+          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400';
+        return `<button type="button" onclick="selectUser('${u.id}')" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition active:scale-95 ${cls}">${isActive ? '✓ ' : ''}${u.label}</button>`;
+      }).join('');
+
+      const prof = USER_PROFILES[activeUser];
+      document.getElementById('priorityHint').innerHTML =
+        `📌 แสดงขึ้นก่อน: <strong class="font-extrabold">${prof.priorityNames}</strong>`;
+    }
+
+    function selectUser(id) {
+      activeUser = id;
+      localStorage.setItem(USER_STORAGE_KEY, id);
+      renderUsers();
+    }
+
+    function updateNetBadge() {
+      const el = document.getElementById('netBadge');
+      if (navigator.onLine) {
+        el.textContent = '● ออนไลน์';
+        el.className = 'shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-900/80 text-emerald-200 border border-emerald-600/60';
+      } else {
+        el.textContent = '● ออฟไลน์ (พร้อมชั่ง)';
+        el.className = 'shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-500 text-slate-950';
+      }
+    }
+
+    window.addEventListener('online', updateNetBadge);
+    window.addEventListener('offline', updateNetBadge);
+    updateNetBadge();
+    renderUsers();
+  </script>
+</body>
+</html>

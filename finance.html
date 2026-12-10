@@ -301,6 +301,7 @@
       try {
         localStorage.setItem(FINANCE_STORAGE_KEY, JSON.stringify(state.entries));
       } catch (e) {}
+      if (window.SuwanSync) window.SuwanSync.schedulePush();
     }
 
     function showToast(msg, icon = '✅') {
@@ -552,6 +553,10 @@
     function bindEvents() {
       window.addEventListener('online', updateSyncPill);
       window.addEventListener('offline', updateSyncPill);
+      window.addEventListener('suwan:synced', () => {
+        loadEntries();
+        renderAll();
+      });
 
       document.querySelectorAll('.fin-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -686,6 +691,7 @@
           document.getElementById('modalMessage').textContent = `ต้องการลบ "${item.description || item.category}" (${formatMoney(item.amount)} บาท) ใช่หรือไม่?`;
           deleteCallback = () => {
             state.entries = state.entries.filter(x => x.id !== item.id);
+            if (window.SuwanSync) window.SuwanSync.trackDelete('finance', item.id);
             saveEntries();
             renderAll();
             showToast('ลบรายการเรียบร้อย', '🗑️');
@@ -711,5 +717,6 @@
       renderAll();
     });
   </script>
+  <script src="sync.js"></script>
 </body>
 </html>

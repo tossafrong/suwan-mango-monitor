@@ -1,14 +1,29 @@
-const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSPw5psclzNBRv2jbB-FTQD7hpS1Z4yLr4nxagBMifgvVtzSzsU/exec
-';
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSPw5psclzNBRv2jbB-FTQD7hpS1Z4yLr4nxagBMifgvVtzSzsU/exec';
 
 (function () {
   const WEIGH_KEY = 'suwan_orchard_weighing_v2';
   const FIN_KEY = 'suwan_orchard_finance_v1';
   const DEL_WEIGH_KEY = 'suwan_deleted_weighing_ids';
   const DEL_FIN_KEY = 'suwan_deleted_finance_ids';
+  const URL_FALLBACK_KEY = 'suwan_webapp_url';
 
   let isSyncing = false;
   let pushTimer = null;
+
+  function getActiveUrl() {
+    if (WEB_APP_URL && WEB_APP_URL.startsWith('https://')) return WEB_APP_URL.trim();
+    const saved = localStorage.getItem(URL_FALLBACK_KEY) || '';
+    return saved.startsWith('https://') ? saved.trim() : '';
+  }
+
+  function promptUrlIfMissing() {
+    const current = getActiveUrl();
+    const input = window.prompt('วางลิงก์ Google Apps Script Web App URL (ลงท้ายด้วย /exec):', current);
+    if (input && input.trim().startsWith('https://')) {
+      localStorage.setItem(URL_FALLBACK_KEY, input.trim());
+      syncNow(true);
+    }
+  }
 
   function readJSON(key, fallback) {
     try {
@@ -31,14 +46,14 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
     if (badge) {
       badge.textContent = text;
       badge.className = mode === 'offline'
-        ? 'shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-500 text-slate-950'
-        : 'shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-900/80 text-emerald-200 border border-emerald-600/60';
+        ? 'shrink-0 cursor-pointer text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-500 text-slate-950'
+        : 'shrink-0 cursor-pointer text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-900/80 text-emerald-200 border border-emerald-600/60';
     }
     if (pill) {
       pill.textContent = text;
       pill.className = mode === 'offline'
-        ? 'shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40'
-        : 'shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        ? 'shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40'
+        : 'shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
     }
   }
 
@@ -53,8 +68,8 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
     schedulePush();
   }
 
-  async function postPayload(payload) {
-    const res = await fetch(WEB_APP_URL, {
+  async function postPayload(url, payload) {
+    const res = await fetch(url, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -64,16 +79,21 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
   }
 
   async function syncNow(showBusy = false) {
-    if (!WEB_APP_URL || !WEB_APP_URL.startsWith('https://')) return;
+    const url = getActiveUrl();
+    if (!url) {
+      setStatusUI('⚠️ แตะใส่ลิงก์ชีต', 'offline');
+      return;
+    }
     if (!navigator.onLine) {
       setStatusUI('● ออฟไลน์ (เก็บลงเครื่อง)', 'offline');
       return;
     }
     if (isSyncing) return;
     isSyncing = true;
+    window.SuwanSync.isSyncing = true;
     if (showBusy) setStatusUI('🔄 กำลังซิงค์...', 'online');
 
-    let hasDataChanged = false;
+    let shouldNotifyUI = false;
 
     try {
       // 1. ส่งรายการชั่งที่ค้างอยู่ขึ้น Google Sheets
@@ -88,8 +108,8 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
         : [];
 
       if (unsyncedWeigh.length > 0 || delWeigh.length > 0) {
-        if (showBusy) setStatusUI('🔄 กำลังซิงค์...', 'online');
-        const pRes = await postPayload({
+        setStatusUI('🔄 กำลังซิงค์...', 'online');
+        const pRes = await postPayload(url, {
           type: 'weighing',
           items: unsyncedWeigh,
           deletedIds: delWeigh
@@ -102,6 +122,7 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
             writeJSON(WEIGH_KEY, freshW);
           }
           writeJSON(DEL_WEIGH_KEY, []);
+          shouldNotifyUI = true;
         }
       }
 
@@ -111,8 +132,8 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
       const unsyncedFin = Array.isArray(fList) ? fList.filter(i => !i.synced) : [];
 
       if (unsyncedFin.length > 0 || delFin.length > 0) {
-        if (showBusy) setStatusUI('🔄 กำลังซิงค์...', 'online');
-        const fRes = await postPayload({
+        setStatusUI('🔄 กำลังซิงค์...', 'online');
+        const fRes = await postPayload(url, {
           type: 'finance',
           items: unsyncedFin,
           deletedIds: delFin
@@ -123,11 +144,12 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
           const updatedFin = freshF.map(i => pushedIds.has(String(i.id)) ? { ...i, synced: true } : i);
           writeJSON(FIN_KEY, updatedFin);
           writeJSON(DEL_FIN_KEY, []);
+          shouldNotifyUI = true;
         }
       }
 
-      // 3. ดึงเฉพาะรายการใหม่จากเครื่องอื่นมาต่อท้าย (ห้ามลบหรือทับของเดิมในเครื่องเด็ดขาด)
-      const getRes = await fetch(WEB_APP_URL + '?t=' + Date.now(), { redirect: 'follow' });
+      // 3. ดึงรายการใหม่จากเครื่องอื่นมาต่อท้าย
+      const getRes = await fetch(url + '?t=' + Date.now(), { redirect: 'follow' });
       const data = await getRes.json();
 
       if (data && data.ok) {
@@ -164,7 +186,7 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
           if (newFromServer.length > 0) {
             latestWState.logs = [...existingLocalLogs, ...newFromServer].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
             writeJSON(WEIGH_KEY, latestWState);
-            hasDataChanged = true;
+            shouldNotifyUI = true;
           }
         }
 
@@ -184,20 +206,21 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
 
           if (newFinFromServer.length > 0) {
             writeJSON(FIN_KEY, [...currentFin, ...newFinFromServer]);
-            hasDataChanged = true;
+            shouldNotifyUI = true;
           }
         }
 
-        if (hasDataChanged) {
+        if (shouldNotifyUI) {
           window.dispatchEvent(new CustomEvent('suwan:synced'));
         }
         setStatusUI('● ออนไลน์ • ซิงค์แล้ว', 'online');
       }
     } catch (err) {
       console.error('Sync error:', err);
-      setStatusUI('⚠️ ซิงค์ไม่สำเร็จ (เก็บในเครื่องแล้ว)', 'offline');
+      setStatusUI('⚠️ ซิงค์ไม่สำเร็จ (แตะลองใหม่)', 'offline');
     } finally {
       isSyncing = false;
+      window.SuwanSync.isSyncing = false;
     }
   }
 
@@ -205,17 +228,24 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPgVqeBPUwyd_DcvSP
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
       syncNow(true);
-    }, 1000);
+    }, 800);
   }
 
-  window.SuwanSync = { syncNow, schedulePush, trackDelete };
+  window.SuwanSync = { isSyncing: false, syncNow, schedulePush, trackDelete };
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('#syncStatusPill') || e.target.closest('#netBadge')) {
+      if (!getActiveUrl()) promptUrlIfMissing();
+      else syncNow(true);
+    }
+  });
 
   window.addEventListener('online', () => syncNow(true));
   window.addEventListener('offline', () => setStatusUI('● ออฟไลน์ (เก็บลงเครื่อง)', 'offline'));
   window.addEventListener('DOMContentLoaded', () => {
-    syncNow(false);
+    syncNow(true);
     setInterval(() => {
       if (navigator.onLine && !document.hidden) syncNow(false);
-    }, 60000);
+    }, 45000);
   });
 })();

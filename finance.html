@@ -38,8 +38,8 @@
     <div class="max-w-xl mx-auto px-4 pt-3.5 pb-3 flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <h1 class="text-base font-extrabold truncate">💰 บัญชีรายรับ-รายจ่าย & ต้นทุน</h1>
-          <span id="syncStatusPill" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">ออฟไลน์</span>
+          <h1 class="text-base font-extrabold truncate">💰 บัญชี & ต้นทุนต่อ กก.</h1>
+          <span id="syncStatusPill" title="แตะเพื่อซิงค์ทันที" class="shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">ออฟไลน์</span>
         </div>
         <p id="userHeaderLabel" class="text-xs text-slate-400 mt-0.5">ผู้ใช้งาน: -</p>
       </div>
@@ -54,10 +54,10 @@
         ➕ บันทึกรายการ
       </button>
       <button type="button" data-tab="overview" class="fin-tab-btn py-3 text-center border-b-4 border-transparent text-slate-500 hover:text-slate-800 transition">
-        📊 สรุปกำไร/ต้นทุน
+        📊 กำไร/ต้นทุน กก.
       </button>
       <button type="button" data-tab="history" class="fin-tab-btn py-3 text-center border-b-4 border-transparent text-slate-500 hover:text-slate-800 transition">
-        🕒 รายการ (<span id="tabHistoryCount">0</span>)
+        🕒 ประวัติ (<span id="tabHistoryCount">0</span>)
       </button>
     </nav>
   </header>
@@ -75,7 +75,7 @@
         <p id="topTotalExpense" class="text-base sm:text-lg font-extrabold text-rose-600 mt-0.5">0</p>
       </div>
       <div class="bg-slate-900 text-white rounded-2xl p-3 shadow-sm">
-        <p class="text-[11px] font-bold text-amber-300">คงเหลือสุทธิ</p>
+        <p class="text-[11px] font-bold text-amber-300">กำไร/คงเหลือสุทธิ</p>
         <p id="topNetProfit" class="text-base sm:text-lg font-extrabold text-white mt-0.5">0</p>
       </div>
     </section>
@@ -90,7 +90,7 @@
           <button type="button" id="btnCancelEdit" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">ยกเลิกแก้ไข</button>
         </div>
 
-        <!-- 1. เลือกประเภท: รายจ่าย vs รายรับ -->
+        <!-- 1. ประเภท: รายจ่าย vs รายรับ -->
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" id="btnTypeExpense" class="py-3.5 rounded-2xl font-extrabold text-sm border-2 transition active:scale-95 bg-rose-600 text-white border-rose-700 shadow-sm">
             📤 รายจ่าย / ต้นทุน
@@ -100,7 +100,22 @@
           </button>
         </div>
 
-        <!-- 2. เลือกแปลงสวน (เรียงของตัวเองขึ้นก่อน) -->
+        <!-- 2. รุ่นผลผลิต (Crop Cycle) -->
+        <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-amber-950">🗓️ รุ่นผลผลิต / รอบบัญชี</label>
+            <span class="text-[11px] text-amber-800 font-medium">จับคู่ต้นทุนข้ามเดือน</span>
+          </div>
+          <div id="formCycleChips" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex gap-2 pt-0.5">
+            <input type="text" id="customCycleInput" placeholder="เพิ่มรุ่นใหม่ เช่น นอกฤดู 70/71" class="flex-1 bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-amber-500 focus:outline-none">
+            <button type="button" id="btnAddCycle" class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl active:scale-95 transition">
+              + เพิ่มรุ่น
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. แปลงสวน (เรียงของตัวเองขึ้นก่อน) -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-bold text-slate-600">🏡 เลือกแปลงสวน</label>
@@ -109,13 +124,22 @@
           <div id="formPlotChips" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- 3. เลือกหมวดหมู่ -->
+        <!-- 4. สายพันธุ์ (ใส่รวมทั้งแปลง vs เฉพาะพันธุ์) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-600">🥭 สายพันธุ์</label>
+            <span id="varietyHintLabel" class="text-[11px] text-slate-500 font-medium">ปุ๋ย/ยารวม เลือก "ใส่รวมทั้งแปลง"</span>
+          </div>
+          <div id="formVarietyChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 5. หมวดหมู่รายการ -->
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1.5">🏷️ หมวดหมู่รายการ</label>
           <div id="formCategoryChips" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- 4. วันที่ & จำนวนเงิน (บาท) -->
+        <!-- 6. วันที่ & จำนวนเงิน (บาท) -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="entryDate" class="block text-xs font-bold text-slate-600 mb-1">📅 วันที่</label>
@@ -127,16 +151,29 @@
           </div>
         </div>
 
-        <!-- 5. รายละเอียดเพิ่มเติม & ปริมาณ (ไม่บังคับ) -->
-        <div class="grid grid-cols-3 gap-2.5">
+        <!-- 7. น้ำหนักเนื้อ (กก.) & รายละเอียด -->
+        <div class="grid grid-cols-5 gap-2.5">
           <div class="col-span-2">
-            <label for="entryDesc" class="block text-xs font-bold text-slate-600 mb-1">📝 รายละเอียด</label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="entryWeightKg" class="block text-xs font-bold text-slate-600">⚖️ น้ำหนักเนื้อ (กก.)</label>
+            </div>
+            <input type="number" id="entryWeightKg" step="0.5" min="0" placeholder="0" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 text-sm font-extrabold text-emerald-800 text-right focus:border-emerald-600 focus:bg-white focus:outline-none">
+          </div>
+          <div class="col-span-3">
+            <label for="entryDesc" class="block text-xs font-bold text-slate-600 mb-1">📝 รายละเอียดเพิ่มเติม</label>
             <input type="text" id="entryDesc" placeholder="เช่น ปุ๋ย 15-15-15, ขายเหมาล้ง" class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none">
           </div>
-          <div>
-            <label for="entryNoteQty" class="block text-xs font-bold text-slate-600 mb-1">📦 หน่วย/กก.</label>
-            <input type="text" id="entryNoteQty" placeholder="เช่น 325 กก." class="w-full bg-slate-50 border-2 border-slate-300 rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none">
+        </div>
+
+        <!-- ปุ่มลัดดึงน้ำหนักเนื้อจากหน้าชั่ง (แสดงตอนกรอกรายรับ) -->
+        <div id="pullWeighBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-emerald-900">⚖️ ดึงน้ำหนักเนื้อจากหน้าชั่งรอบล่าสุด</p>
+            <p id="pullWeighPreview" class="text-[11px] text-emerald-700 truncate">ตรวจสอบยอดจากหน้าชั่ง...</p>
           </div>
+          <button type="button" id="btnPullWeighData" class="shrink-0 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition">
+            ดึงน้ำหนัก
+          </button>
         </div>
 
         <!-- Submit Button -->
@@ -147,22 +184,33 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: สรุปกำไร & ต้นทุน (OVERVIEW)                                -->
+    <!-- TAB 2: สรุปกำไร & ต้นทุนต่อ กก. (OVERVIEW)                        -->
     <!-- =================================================================== -->
     <section id="tabOverview" class="hidden space-y-4">
 
-      <!-- Filter by Plot & Month -->
+      <!-- Filter by Cycle & Plot -->
       <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-slate-700">🔍 กรองข้อมูลสรุป</span>
-          <select id="filterMonth" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none">
-            <option value="ALL">ทุกเดือน (สะสมทั้งหมด)</option>
+          <span class="text-xs font-extrabold text-slate-700">🗓️ เลือกรุ่นผลผลิต:</span>
+          <select id="filterCycle" class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-1.5 text-xs font-extrabold text-amber-950 focus:outline-none">
+            <option value="ALL">ทุกรุ่น (สะสมทั้งหมด)</option>
           </select>
         </div>
         <div id="overviewPlotFilterChips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Summary by Plot (Ordered by User Priority) -->
+      <!-- 1. ปันส่วนต้นทุน & กำไรแยกสายพันธุ์ (แบบที่ 1: ตามน้ำหนัก กก. จริง) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">🥭 ต้นทุน & กำไรรายสายพันธุ์ (ปันส่วนตาม นน. จริง)</h2>
+            <p class="text-[11px] text-slate-500">ปุ๋ย/ยาที่ใส่รวมทั้งแปลงจะถูกหารตามสัดส่วน กก. ที่เก็บเกี่ยวได้</p>
+          </div>
+        </div>
+        <div id="varietyProfitCards" class="space-y-3"></div>
+      </div>
+
+      <!-- 2. Summary by Plot (Ordered by User Priority) -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-extrabold text-slate-800">🏡 สรุปรายแปลง (เรียงสวนของคุณขึ้นก่อน)</h2>
@@ -170,18 +218,27 @@
         <div id="plotSummaryCards" class="space-y-2.5"></div>
       </div>
 
-      <!-- Expense Breakdown by Category -->
+      <!-- 3. CapEx / Equipment Separate Card (if any) -->
+      <div id="capexCardSection" class="hidden bg-slate-800 text-white rounded-2xl p-4 shadow-sm space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-300">🛠️ ค่าลงทุนอุปกรณ์ / ส่วนกลาง (แยกจากต้นทุนต่อ กก.)</span>
+          <span id="capexTotalAmount" class="text-sm font-extrabold text-white">0 ฿</span>
+        </div>
+        <p class="text-[11px] text-slate-300">รายการหมวด "ลงทุนอุปกรณ์ / ส่วนกลาง" จะไม่ถูกนำไปบวกเพิ่มในต้นทุนผลผลิตต่อกิโลกรัมของรุ่น</p>
+      </div>
+
+      <!-- 4. Expense Breakdown by Category -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <h2 class="text-sm font-extrabold text-slate-800">📊 สัดส่วนต้นทุน / รายจ่ายแยกหมวด</h2>
         <div id="expenseCategoryBars" class="space-y-2.5"></div>
       </div>
 
-      <!-- Copy Summary to LINE -->
+      <!-- 5. Copy Summary to LINE -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <button type="button" id="btnCopyFinanceLine" class="w-full py-3.5 rounded-2xl bg-line hover:brightness-95 active:scale-[0.98] text-white font-extrabold text-base shadow-md transition">
-          💬 คัดลอกสรุปบัญชีส่ง LINE
+          💬 คัดลอกสรุปบัญชี & ต้นทุนส่ง LINE
         </button>
-        <pre id="financeLinePreview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-sans text-slate-700 whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto"></pre>
+        <pre id="financeLinePreview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-sans text-slate-700 whitespace-pre-wrap leading-relaxed max-h-64 overflow-y-auto"></pre>
       </div>
     </section>
 
@@ -189,7 +246,7 @@
     <!-- TAB 3: ประวัติรายการทั้งหมด (HISTORY)                               -->
     <!-- =================================================================== -->
     <section id="tabHistory" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 space-y-2">
         <div id="historyPlotFilterChips" class="flex flex-wrap gap-1.5"></div>
       </div>
       <div id="historyListContainer" class="space-y-2.5"></div>
@@ -219,7 +276,13 @@
 
   <script>
     const FINANCE_STORAGE_KEY = 'suwan_orchard_finance_v1';
+    const WEIGH_STORAGE_KEY = 'suwan_orchard_weighing_v2';
     const USER_STORAGE_KEY = 'suwan_active_user';
+    const POOL_VARIETY = 'ใส่รวมทั้งแปลง';
+    const CAPEX_CYCLE = 'ลงทุนอุปกรณ์ / ส่วนกลาง';
+    const CRATE_TARE_KG = 3;
+
+    const DEFAULT_CYCLES = ['นอกฤดู 69/70', 'ในฤดู 70', 'กิ่งพันธุ์', CAPEX_CYCLE];
 
     const ALL_PLOTS = [
       { id: 'banrai', name: 'สวนบ้านไร่', ownerGroup: 'พี่อั้ม-พี่เฟิร์น' },
@@ -230,6 +293,9 @@
       { id: 'shared', name: 'ส่วนกลาง / หลายแปลง', ownerGroup: 'รวม' }
     ];
 
+    const EXPENSE_VARIETIES = [POOL_VARIETY, 'น้ำดอกไม้มัน', 'มันขุนศรี', 'ฟ้าลั่น', 'เขียวเสวยสามพราน', 'แก้วขมิ้น', 'ฝรั่ง / อื่นๆ'];
+    const INCOME_VARIETIES = ['น้ำดอกไม้มัน', 'มันขุนศรี', 'ฟ้าลั่น', 'เขียวเสวยสามพราน', 'แก้วขมิ้น', 'กิ่งพันธุ์', 'ฝรั่ง / อื่นๆ'];
+
     const USER_PRIORITY = {
       aum_fern: { label: 'พี่อั้ม-พี่เฟิร์น', ids: ['banrai', 'thamai'] },
       parents: { label: 'พ่อ-แม่', ids: ['bankum', 'lamnam', 'thamnob'] },
@@ -237,7 +303,7 @@
     };
 
     const CATEGORIES = {
-      expense: ['ปุ๋ย / บำรุงดิน', 'ยา / ฮอร์โมน', 'ค่าแรง / ห่อผล / เก็บ', 'น้ำมัน / ขนส่ง / ลัง', 'ค่าน้ำ / ค่าไฟ / ซ่อม', 'รายจ่ายอื่นๆ'],
+      expense: ['ปุ๋ย / บำรุงดิน', 'ยา / ฮอร์โมน / ราดสาร', 'ถุงห่อ / ค่าแรงห่อ-เก็บ', 'น้ำมัน / ขนส่ง / ลัง', 'อุปกรณ์ / ระบบน้ำ / ซ่อม', 'รายจ่ายอื่นๆ'],
       income: ['ขายส่งเหมา / ล้ง', 'ขายปลีก / ออนไลน์', 'ขายกิ่งพันธุ์', 'รายรับอื่นๆ']
     };
 
@@ -258,7 +324,7 @@
     function formatThaiDate(isoDate) {
       if (!isoDate) return '-';
       const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      const p = isoDate.split('-');
+      const p = String(isoDate).slice(0, 10).split('-');
       if (p.length !== 3) return isoDate;
       return `${parseInt(p[2], 10)} ${months[parseInt(p[1], 10) - 1] || ''} ${parseInt(p[0], 10) + 543}`;
     }
@@ -267,19 +333,56 @@
       return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
+    function formatKg(num) {
+      return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+    }
+
+    // Parse structured metadata from noteQty so Google Sheets sync preserves cycle/variety/weightKg seamlessly
+    function normalizeEntry(raw) {
+      const e = { ...raw };
+      const note = String(e.noteQty || '');
+      const parts = note.split('•').map(s => s.trim()).filter(Boolean);
+
+      if (!e.cycle) {
+        const foundCycle = parts.find(p => !p.endsWith('กก.') && !EXPENSE_VARIETIES.includes(p) && !INCOME_VARIETIES.includes(p));
+        e.cycle = foundCycle || DEFAULT_CYCLES[0];
+      }
+      if (!e.variety) {
+        const foundVar = parts.find(p => EXPENSE_VARIETIES.includes(p) || INCOME_VARIETIES.includes(p));
+        e.variety = foundVar || (e.type === 'expense' ? POOL_VARIETY : 'น้ำดอกไม้มัน');
+      }
+      if (e.weightKg === undefined || e.weightKg === null || e.weightKg === '') {
+        const kgPart = parts.find(p => p.includes('กก.'));
+        const numMatch = (kgPart || note).match(/(\d+(?:\.\d+)?)\s*กก/);
+        e.weightKg = numMatch ? parseFloat(numMatch[1]) : 0;
+      } else {
+        e.weightKg = Number(e.weightKg) || 0;
+      }
+      return e;
+    }
+
+    function buildNoteQty(entry) {
+      const arr = [entry.cycle, entry.variety];
+      if (Number(entry.weightKg) > 0) arr.push(`${formatKg(entry.weightKg)} กก.`);
+      return arr.filter(Boolean).join(' • ');
+    }
+
     let state = {
       activeTab: 'add',
       editingId: null,
       filterPlot: 'ALL',
-      filterMonth: 'ALL',
+      filterCycle: 'ALL',
+      availableCycles: [...DEFAULT_CYCLES],
       form: {
         type: 'expense',
+        cycle: DEFAULT_CYCLES[0],
         plotId: getOrderedPlots()[0].id,
+        variety: POOL_VARIETY,
         category: CATEGORIES.expense[0],
         date: getTodayISO(),
         amount: '',
-        description: '',
-        noteQty: ''
+        weightKg: '',
+        description: ''
       },
       entries: []
     };
@@ -292,7 +395,14 @@
         const raw = localStorage.getItem(FINANCE_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) state.entries = parsed;
+          if (Array.isArray(parsed)) {
+            state.entries = parsed.map(normalizeEntry);
+            state.entries.forEach(e => {
+              if (e.cycle && !state.availableCycles.includes(e.cycle)) {
+                state.availableCycles.push(e.cycle);
+              }
+            });
+          }
         }
       } catch (e) {}
     }
@@ -319,33 +429,162 @@
 
     function updateSyncPill() {
       const el = document.getElementById('syncStatusPill');
+      if (window.SuwanSync && window.SuwanSync.isSyncing) return;
       const pending = state.entries.filter(e => !e.synced).length;
       if (navigator.onLine) {
-        el.textContent = pending > 0 ? `ออนไลน์ • รอซิงค์ ${pending}` : 'ออนไลน์ • พร้อม';
-        el.className = 'shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        el.textContent = pending > 0 ? `ออนไลน์ • รอซิงค์ ${pending}` : '● ออนไลน์ • ซิงค์แล้ว';
+        el.className = 'shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
       } else {
         el.textContent = pending > 0 ? `ออฟไลน์ • เก็บไว้ ${pending}` : 'ออฟไลน์';
-        el.className = 'shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        el.className = 'shrink-0 cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    function getWeighingLogsSnapshot() {
+      try {
+        const raw = localStorage.getItem(WEIGH_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.logs) || parsed.logs.length === 0) return null;
+        const orchard = (parsed.session?.orchardName || '').trim();
+        const byVariety = {};
+        parsed.logs.forEach(item => {
+          const netW = Math.max(0, (Number(item.weight) || 0) - CRATE_TARE_KG);
+          const v = item.variety || 'น้ำดอกไม้มัน';
+          byVariety[v] = (byVariety[v] || 0) + netW;
+        });
+        return { orchard, date: parsed.session?.date || '', byVariety, totalCrates: parsed.logs.length };
+      } catch (e) {
+        return null;
       }
     }
 
     function getFilteredEntries() {
       return state.entries.filter(e => {
         const matchPlot = state.filterPlot === 'ALL' || e.plotId === state.filterPlot;
-        const matchMonth = state.filterMonth === 'ALL' || (e.date && e.date.startsWith(state.filterMonth));
-        return matchPlot && matchMonth;
+        const matchCycle = state.filterCycle === 'ALL' || e.cycle === state.filterCycle;
+        return matchPlot && matchCycle;
       });
     }
 
+    // =========================================================================
+    // OPTION 1 ENGINE: WEIGHT-BASED SHARED POOL COST ALLOCATION
+    // =========================================================================
+    function computeOption1Analytics(entries) {
+      const capexEntries = entries.filter(e => e.type === 'expense' && e.cycle === CAPEX_CYCLE);
+      const capexTotal = capexEntries.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      const cropEntries = entries.filter(e => !(e.type === 'expense' && e.cycle === CAPEX_CYCLE));
+      const weighSnap = getWeighingLogsSnapshot();
+
+      // Group by plot first so each plot's POOL cost is allocated strictly among varieties in THAT plot
+      const plotBuckets = {};
+      ALL_PLOTS.forEach(p => {
+        plotBuckets[p.id] = {
+          plotId: p.id,
+          plotName: p.name,
+          poolExpense: 0,
+          varieties: {} // vName -> { directExpense, income, recordedKg, fallbackWeighKg }
+        };
+      });
+
+      cropEntries.forEach(e => {
+        const pid = plotBuckets[e.plotId] ? e.plotId : 'shared';
+        const bucket = plotBuckets[pid];
+        const amt = Number(e.amount) || 0;
+        const kg = Number(e.weightKg) || 0;
+        const vName = e.variety || (e.type === 'expense' ? POOL_VARIETY : 'น้ำดอกไม้มัน');
+
+        if (e.type === 'expense' && vName === POOL_VARIETY) {
+          bucket.poolExpense += amt;
+        } else {
+          if (!bucket.varieties[vName]) {
+            bucket.varieties[vName] = { directExpense: 0, income: 0, recordedKg: 0, fallbackWeighKg: 0 };
+          }
+          if (e.type === 'expense') {
+            bucket.varieties[vName].directExpense += amt;
+          } else {
+            bucket.varieties[vName].income += amt;
+            bucket.varieties[vName].recordedKg += kg;
+          }
+        }
+      });
+
+      // If a plot has poolExpense or weighing logs matching its name and 0 recordedKg yet, use live weighing logs as fallback weight
+      if (weighSnap && weighSnap.orchard) {
+        const matchedPlot = ALL_PLOTS.find(p => p.name === weighSnap.orchard);
+        if (matchedPlot && plotBuckets[matchedPlot.id]) {
+          const b = plotBuckets[matchedPlot.id];
+          Object.entries(weighSnap.byVariety).forEach(([vName, netKg]) => {
+            if (!b.varieties[vName]) {
+              b.varieties[vName] = { directExpense: 0, income: 0, recordedKg: 0, fallbackWeighKg: 0 };
+            }
+            if (b.varieties[vName].recordedKg === 0) {
+              b.varieties[vName].fallbackWeighKg = netKg;
+            }
+          });
+        }
+      }
+
+      // Aggregate across filtered plots into variety-level summary
+      const varietySummary = {};
+      const pendingPoolPlots = [];
+
+      Object.values(plotBuckets).forEach(b => {
+        const varEntries = Object.entries(b.varieties);
+        const totalPlotKg = varEntries.reduce((sum, [, vd]) => sum + (vd.recordedKg > 0 ? vd.recordedKg : vd.fallbackWeighKg), 0);
+
+        if (b.poolExpense > 0 && totalPlotKg === 0) {
+          pendingPoolPlots.push({ plotName: b.plotName, poolExpense: b.poolExpense });
+        }
+
+        varEntries.forEach(([vName, vd]) => {
+          const effectiveKg = vd.recordedKg > 0 ? vd.recordedKg : vd.fallbackWeighKg;
+          const shareRatio = totalPlotKg > 0 ? (effectiveKg / totalPlotKg) : 0;
+          const allocatedPool = b.poolExpense * shareRatio;
+
+          if (!varietySummary[vName]) {
+            varietySummary[vName] = {
+              variety: vName,
+              income: 0,
+              directExpense: 0,
+              allocatedPoolExpense: 0,
+              totalCost: 0,
+              totalKg: 0,
+              usesFallbackWeight: false
+            };
+          }
+          varietySummary[vName].income += vd.income;
+          varietySummary[vName].directExpense += vd.directExpense;
+          varietySummary[vName].allocatedPoolExpense += allocatedPool;
+          varietySummary[vName].totalCost += (vd.directExpense + allocatedPool);
+          varietySummary[vName].totalKg += effectiveKg;
+          if (vd.recordedKg === 0 && vd.fallbackWeighKg > 0) {
+            varietySummary[vName].usesFallbackWeight = true;
+          }
+        });
+      });
+
+      const varietyList = Object.values(varietySummary).map(v => ({
+        ...v,
+        netProfit: v.income - v.totalCost,
+        costPerKg: v.totalKg > 0 ? (v.totalCost / v.totalKg) : null
+      })).sort((a, b) => b.income - a.income || b.totalCost - a.totalCost);
+
+      return { varietyList, pendingPoolPlots, capexTotal };
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
     function renderAll() {
       document.getElementById('userHeaderLabel').textContent = `ผู้ใช้งาน: ${activeProfile.label} (ดูและแก้ไขได้ทุกสวน)`;
       document.getElementById('tabHistoryCount').textContent = state.entries.length;
       updateSyncPill();
 
-      // Update Top Totals based on current filter
       const filtered = getFilteredEntries();
-      const totalIn = filtered.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount), 0);
-      const totalEx = filtered.filter(e => e.type === 'expense').reduce((s, e) => s + Number(e.amount), 0);
+      const totalIn = filtered.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalEx = filtered.filter(e => e.type === 'expense').reduce((s, e) => s + Number(e.amount || 0), 0);
       const net = totalIn - totalEx;
 
       document.getElementById('topTotalIncome').textContent = `+${formatMoney(totalIn)}`;
@@ -354,7 +593,6 @@
       netEl.textContent = `${net >= 0 ? '+' : ''}${formatMoney(net)}`;
       netEl.className = `text-base sm:text-lg font-extrabold mt-0.5 ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-      // Tabs UI
       document.querySelectorAll('.fin-tab-btn').forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
         btn.classList.toggle('border-amber-500', active);
@@ -386,14 +624,36 @@
         ? 'py-3.5 rounded-2xl font-extrabold text-sm border-2 transition active:scale-95 bg-emerald-600 text-white border-emerald-700 shadow-sm'
         : 'py-3.5 rounded-2xl font-extrabold text-sm border-2 transition active:scale-95 bg-slate-50 text-slate-600 border-slate-200';
 
-      // Plot Chips (Priority first)
+      // Cycle Chips
+      document.getElementById('formCycleChips').innerHTML = state.availableCycles.map(cyc => {
+        const sel = state.form.cycle === cyc;
+        return `<button type="button" data-cycle="${cyc}" class="form-cycle-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 transition active:scale-95 ${sel ? 'bg-amber-600 text-white border-amber-700 shadow-sm' : 'bg-white text-amber-950 border-amber-200'}">${sel ? '✓ ' : ''}${cyc}</button>`;
+      }).join('');
+
+      // Plot Chips (Ordered by User Priority)
       document.getElementById('formPlotChips').innerHTML = getOrderedPlots().map(p => {
         const sel = state.form.plotId === p.id;
         const isMine = activeProfile.ids.includes(p.id);
         const cls = sel
           ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
           : (isMine ? 'bg-emerald-50/70 text-emerald-900 border-emerald-300' : 'bg-slate-50 text-slate-700 border-slate-200');
-        return `<button type="button" data-plot-id="${p.id}" class="form-plot-btn px-3 py-2 rounded-xl text-xs font-bold border-2 transition active:scale-95">${sel ? '✓ ' : ''}${p.name}</button>`;
+        return `<button type="button" data-plot-id="${p.id}" class="form-plot-btn px-3 py-2 rounded-xl text-xs font-bold border-2 transition active:scale-95 ${cls}">${sel ? '✓ ' : ''}${p.name}</button>`;
+      }).join('');
+
+      // Variety Chips
+      const varList = isExp ? EXPENSE_VARIETIES : INCOME_VARIETIES;
+      if (!varList.includes(state.form.variety)) state.form.variety = varList[0];
+      document.getElementById('varietyHintLabel').textContent = isExp
+        ? 'ปุ๋ย/ยารวม เลือก "ใส่รวมทั้งแปลง"'
+        : 'ระบุพันธุ์ + น้ำหนัก เพื่อคิดต้นทุน/กก.';
+
+      document.getElementById('formVarietyChips').innerHTML = varList.map(v => {
+        const sel = state.form.variety === v;
+        const isPool = v === POOL_VARIETY;
+        const cls = sel
+          ? (isPool ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm' : 'bg-emerald-700 text-white border-emerald-800 shadow-sm')
+          : (isPool ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-slate-50 text-slate-700 border-slate-200');
+        return `<button type="button" data-variety="${v}" class="form-variety-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 transition active:scale-95 ${cls}">${sel ? '✓ ' : ''}${v}</button>`;
       }).join('');
 
       // Category Chips
@@ -407,10 +667,21 @@
         return `<button type="button" data-cat="${c}" class="form-cat-btn py-2.5 px-2 rounded-xl text-xs border-2 transition active:scale-95 text-center leading-tight ${cls}">${c}</button>`;
       }).join('');
 
+      // Pull from weighing helper (visible in Income mode if weighing logs exist)
+      const pullBox = document.getElementById('pullWeighBox');
+      const snap = getWeighingLogsSnapshot();
+      if (!isExp && snap) {
+        pullBox.classList.remove('hidden');
+        const summaryTxt = Object.entries(snap.byVariety).map(([v, kg]) => `${v} ${formatKg(kg)} กก.`).join(', ');
+        document.getElementById('pullWeighPreview').textContent = `${snap.orchard || 'หน้าชั่ง'}: ${summaryTxt}`;
+      } else {
+        pullBox.classList.add('hidden');
+      }
+
       document.getElementById('entryDate').value = state.form.date;
       document.getElementById('entryAmount').value = state.form.amount;
+      document.getElementById('entryWeightKg').value = state.form.weightKg;
       document.getElementById('entryDesc').value = state.form.description;
-      document.getElementById('entryNoteQty').value = state.form.noteQty;
       document.getElementById('btnSaveEntry').textContent = state.editingId ? '💾 บันทึกการแก้ไข' : '💾 บันทึกรายการ';
     }
 
@@ -424,26 +695,76 @@
     }
 
     function renderOverview() {
-      // Populate available months
-      const monthSel = document.getElementById('filterMonth');
-      const monthsSet = new Set(state.entries.map(e => (e.date || '').slice(0, 7)).filter(Boolean));
-      const sortedMonths = [...monthsSet].sort().reverse();
-      const thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      monthSel.innerHTML = `<option value="ALL">ทุกเดือน (สะสมทั้งหมด)</option>` + sortedMonths.map(ym => {
-        const [y, m] = ym.split('-');
-        return `<option value="${ym}" ${state.filterMonth === ym ? 'selected' : ''}>${thMonths[parseInt(m, 10) - 1]} ${parseInt(y, 10) + 543}</option>`;
-      }).join('');
+      const cycleSel = document.getElementById('filterCycle');
+      cycleSel.innerHTML = `<option value="ALL">ทุกรุ่น (สะสมทั้งหมด)</option>` + state.availableCycles.map(c =>
+        `<option value="${c}" ${state.filterCycle === c ? 'selected' : ''}>${c}</option>`
+      ).join('');
 
       renderPlotFilterChips('overviewPlotFilterChips');
 
       const filtered = getFilteredEntries();
+      const analytics = computeOption1Analytics(filtered);
 
-      // Plot Summary Cards (Ordered by User Priority)
+      // 1. Variety Profit & Cost/kg Cards (Option 1)
+      const varCardsBox = document.getElementById('varietyProfitCards');
+      let varHtml = '';
+
+      if (analytics.pendingPoolPlots.length > 0) {
+        const pendingTxt = analytics.pendingPoolPlots.map(p => `${p.plotName} (${formatMoney(p.poolExpense)} ฿)`).join(' • ');
+        varHtml += `
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+            <p class="font-extrabold">⏳ ต้นทุน "ใส่รวมทั้งแปลง" ที่รอปันส่วน (ยังไม่มียอดน้ำหนักเก็บเกี่ยว):</p>
+            <p class="font-semibold text-amber-800">${pendingTxt}</p>
+            <p class="text-[11px] text-amber-700">เมื่อเริ่มชั่งผลผลิตหรือบันทึกรายรับพร้อมน้ำหนัก (กก.) ระบบจะหารแบ่งต้นทุนก้อนนี้เข้าแต่ละพันธุ์ให้อัตโนมัติ</p>
+          </div>`;
+      }
+
+      if (analytics.varietyList.length === 0) {
+        varHtml += `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีข้อมูลรายสายพันธุ์ในช่วงที่เลือก</p>`;
+      } else {
+        varHtml += analytics.varietyList.map(v => {
+          const isProfit = v.netProfit >= 0;
+          const costKgText = v.costPerKg !== null ? `${formatMoney(v.costPerKg)} ฿/กก.` : 'รอตัวเลข กก.';
+          return `
+            <div class="rounded-2xl p-3.5 border border-slate-200 bg-slate-50/80 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-extrabold text-sm text-slate-900">${v.variety}</span>
+                  <span class="ml-1.5 text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${formatKg(v.totalKg)} กก.${v.usesFallbackWeight ? ' (จากหน้าชั่ง)' : ''}</span>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${isProfit ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                  กำไร ${isProfit ? '+' : ''}${formatMoney(v.netProfit)} ฿
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+                <div class="bg-white rounded-xl p-2 border border-slate-200">
+                  <p class="text-[10px] text-slate-500">รายรับขาย</p>
+                  <p class="font-extrabold text-emerald-700">+${formatMoney(v.income)}</p>
+                </div>
+                <div class="bg-white rounded-xl p-2 border border-slate-200">
+                  <p class="text-[10px] text-slate-500">ต้นทุนรวม</p>
+                  <p class="font-extrabold text-rose-600">-${formatMoney(v.totalCost)}</p>
+                </div>
+                <div class="bg-amber-50 rounded-xl p-2 border border-amber-200">
+                  <p class="text-[10px] text-amber-800 font-bold">ต้นทุนเฉลี่ย</p>
+                  <p class="font-extrabold text-amber-950">${costKgText}</p>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                ต้นทุนเฉพาะพันธุ์ ${formatMoney(v.directExpense)} ฿ + ปุ๋ย/ยารวมปันส่วน ${formatMoney(v.allocatedPoolExpense)} ฿
+              </p>
+            </div>`;
+        }).join('');
+      }
+      varCardsBox.innerHTML = varHtml;
+
+      // 2. Plot Summary Cards
       const plotsToShow = state.filterPlot === 'ALL' ? getOrderedPlots() : getOrderedPlots().filter(p => p.id === state.filterPlot);
       document.getElementById('plotSummaryCards').innerHTML = plotsToShow.map(p => {
-        const pEntries = filtered.filter(e => e.plotId === p.id);
-        const inc = pEntries.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount), 0);
-        const exp = pEntries.filter(e => e.type === 'expense').reduce((s, e) => s + Number(e.amount), 0);
+        const pEntries = filtered.filter(e => e.plotId === p.id && !(e.type === 'expense' && e.cycle === CAPEX_CYCLE));
+        const inc = pEntries.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount || 0), 0);
+        const exp = pEntries.filter(e => e.type === 'expense').reduce((s, e) => s + Number(e.amount || 0), 0);
+        const kg = pEntries.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.weightKg || 0), 0);
         const net = inc - exp;
         const isMine = activeProfile.ids.includes(p.id);
         return `
@@ -455,28 +776,41 @@
               </div>
               <span class="text-xs font-extrabold ${net >= 0 ? 'text-emerald-700' : 'text-rose-600'}">สุทธิ ${net >= 0 ? '+' : ''}${formatMoney(net)} ฿</span>
             </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="bg-white rounded-lg px-2.5 py-1.5 border border-slate-100 flex justify-between">
-                <span class="text-slate-500">รายรับ:</span>
+            <div class="grid grid-cols-3 gap-1.5 text-xs">
+              <div class="bg-white rounded-lg px-2 py-1.5 border border-slate-100">
+                <span class="block text-[10px] text-slate-400">รายรับ</span>
                 <span class="font-bold text-emerald-700">+${formatMoney(inc)}</span>
               </div>
-              <div class="bg-white rounded-lg px-2.5 py-1.5 border border-slate-100 flex justify-between">
-                <span class="text-slate-500">ต้นทุน:</span>
+              <div class="bg-white rounded-lg px-2 py-1.5 border border-slate-100">
+                <span class="block text-[10px] text-slate-400">ต้นทุน</span>
                 <span class="font-bold text-rose-600">-${formatMoney(exp)}</span>
+              </div>
+              <div class="bg-white rounded-lg px-2 py-1.5 border border-slate-100">
+                <span class="block text-[10px] text-slate-400">น้ำหนักขาย</span>
+                <span class="font-bold text-slate-800">${formatKg(kg)} กก.</span>
               </div>
             </div>
           </div>`;
       }).join('');
 
-      // Expense Breakdown Bars
+      // 3. CapEx Section
+      const capexSection = document.getElementById('capexCardSection');
+      if (analytics.capexTotal > 0) {
+        capexSection.classList.remove('hidden');
+        document.getElementById('capexTotalAmount').textContent = `${formatMoney(analytics.capexTotal)} ฿`;
+      } else {
+        capexSection.classList.add('hidden');
+      }
+
+      // 4. Expense Breakdown Bars
       const expEntries = filtered.filter(e => e.type === 'expense');
-      const totalExp = expEntries.reduce((s, e) => s + Number(e.amount), 0);
+      const totalExp = expEntries.reduce((s, e) => s + Number(e.amount || 0), 0);
       const catBox = document.getElementById('expenseCategoryBars');
       if (totalExp === 0) {
         catBox.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีรายการรายจ่ายในช่วงที่เลือก</p>';
       } else {
         const catMap = {};
-        expEntries.forEach(e => { catMap[e.category] = (catMap[e.category] || 0) + Number(e.amount); });
+        expEntries.forEach(e => { catMap[e.category] = (catMap[e.category] || 0) + Number(e.amount || 0); });
         const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
         catBox.innerHTML = sortedCats.map(([cat, amt]) => {
           const pct = Math.round((amt / totalExp) * 100);
@@ -493,27 +827,27 @@
         }).join('');
       }
 
-      // LINE Summary Text
-      const totalInc = filtered.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount), 0);
+      // 5. LINE Summary Text
+      const totalInc = filtered.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount || 0), 0);
       const netAll = totalInc - totalExp;
       const plotTitle = state.filterPlot === 'ALL' ? 'ทุกแปลง (รวม)' : (ALL_PLOTS.find(p => p.id === state.filterPlot)?.name || '');
+      const cycleTitle = state.filterCycle === 'ALL' ? 'ทุกรุ่นสะสม' : state.filterCycle;
       const lines = [
-        `💰 สรุปบัญชีสวนคุณสุวรรณ`,
-        `🏡 ขอบเขต: ${plotTitle}`,
+        `💰 สรุปบัญชี & ต้นทุนสวนคุณสุวรรณ`,
+        `🗓️ รุ่น: ${cycleTitle} | 🏡 แปลง: ${plotTitle}`,
         `━━━━━━━━━━━━━━━`,
         `📥 รายรับรวม: +${formatMoney(totalInc)} บาท`,
-        `📤 รายจ่าย/ต้นทุน: -${formatMoney(totalExp)} บาท`,
-        `✅ คงเหลือสุทธิ: ${netAll >= 0 ? '+' : ''}${formatMoney(netAll)} บาท`,
+        `📤 ต้นทุน/รายจ่ายรวม: -${formatMoney(totalExp)} บาท`,
+        `✅ กำไร/คงเหลือสุทธิ: ${netAll >= 0 ? '+' : ''}${formatMoney(netAll)} บาท`,
         `━━━━━━━━━━━━━━━`
       ];
-      plotsToShow.forEach(p => {
-        const pEntries = filtered.filter(e => e.plotId === p.id);
-        if (pEntries.length > 0) {
-          const inc = pEntries.filter(e => e.type === 'income').reduce((s, e) => s + Number(e.amount), 0);
-          const exp = pEntries.filter(e => e.type === 'expense').reduce((s, e) => s + Number(e.amount), 0);
-          lines.push(`• ${p.name}: รับ +${formatMoney(inc)} / จ่าย -${formatMoney(exp)} (สุทธิ ${inc - exp >= 0 ? '+' : ''}${formatMoney(inc - exp)})`);
-        }
-      });
+      if (analytics.varietyList.length > 0) {
+        lines.push(`🥭 สรุปต้นทุน & กำไรแยกสายพันธุ์:`);
+        analytics.varietyList.forEach(v => {
+          const ckg = v.costPerKg !== null ? ` | ต้นทุน ${formatMoney(v.costPerKg)} บ./กก.` : '';
+          lines.push(`• ${v.variety} (${formatKg(v.totalKg)} กก.): กำไร ${v.netProfit >= 0 ? '+' : ''}${formatMoney(v.netProfit)} ฿${ckg}`);
+        });
+      }
       document.getElementById('financeLinePreview').textContent = lines.join('\n');
     }
 
@@ -536,10 +870,11 @@
               <div class="flex items-center flex-wrap gap-1.5">
                 <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${isExp ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">${item.category}</span>
                 <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${plotName}</span>
-                ${item.noteQty ? `<span class="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md">${item.noteQty}</span>` : ''}
+                <span class="text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md">${item.variety}</span>
+                ${Number(item.weightKg) > 0 ? `<span class="text-[11px] font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">${formatKg(item.weightKg)} กก.</span>` : ''}
               </div>
               <p class="text-sm font-bold text-slate-900 truncate">${item.description || item.category}</p>
-              <p class="text-[11px] text-slate-400">📅 ${formatThaiDate(item.date)} • โดย ${item.recordedBy || '-'}</p>
+              <p class="text-[11px] text-slate-400">📅 ${formatThaiDate(item.date)} • ${item.cycle} • โดย ${item.recordedBy || '-'}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <p class="text-base font-extrabold ${isExp ? 'text-rose-600' : 'text-emerald-700'} mr-1">${isExp ? '-' : '+'}${formatMoney(item.amount)}</p>
@@ -568,9 +903,29 @@
       document.getElementById('btnTypeExpense').addEventListener('click', () => { state.form.type = 'expense'; renderForm(); });
       document.getElementById('btnTypeIncome').addEventListener('click', () => { state.form.type = 'income'; renderForm(); });
 
+      document.getElementById('btnAddCycle').addEventListener('click', () => {
+        const input = document.getElementById('customCycleInput');
+        const val = input.value.trim();
+        if (!val) return;
+        if (!state.availableCycles.includes(val)) state.availableCycles.unshift(val);
+        state.form.cycle = val;
+        input.value = '';
+        renderForm();
+      });
+
+      document.getElementById('formCycleChips').addEventListener('click', e => {
+        const btn = e.target.closest('.form-cycle-btn');
+        if (btn) { state.form.cycle = btn.dataset.cycle; renderForm(); }
+      });
+
       document.getElementById('formPlotChips').addEventListener('click', e => {
         const btn = e.target.closest('.form-plot-btn');
         if (btn) { state.form.plotId = btn.dataset.plotId; renderForm(); }
+      });
+
+      document.getElementById('formVarietyChips').addEventListener('click', e => {
+        const btn = e.target.closest('.form-variety-btn');
+        if (btn) { state.form.variety = btn.dataset.variety; renderForm(); }
       });
 
       document.getElementById('formCategoryChips').addEventListener('click', e => {
@@ -578,16 +933,32 @@
         if (btn) { state.form.category = btn.dataset.cat; renderForm(); }
       });
 
+      document.getElementById('btnPullWeighData').addEventListener('click', () => {
+        const snap = getWeighingLogsSnapshot();
+        if (!snap) return;
+        const matchedPlot = ALL_PLOTS.find(p => p.name === snap.orchard);
+        if (matchedPlot) state.form.plotId = matchedPlot.id;
+        const entries = Object.entries(snap.byVariety);
+        if (entries.length > 0) {
+          const [topVar, topKg] = entries.sort((a, b) => b[1] - a[1])[0];
+          if (INCOME_VARIETIES.includes(topVar)) state.form.variety = topVar;
+          state.form.weightKg = topKg;
+          if (!state.form.description) state.form.description = `ยอดชั่ง ${snap.orchard || ''} (${snap.totalCrates} ลัง)`;
+        }
+        renderForm();
+        showToast('ดึงน้ำหนักเนื้อจากหน้าชั่งแล้ว', '⚖️');
+      });
+
       document.getElementById('entryDate').addEventListener('change', e => { state.form.date = e.target.value; });
       document.getElementById('entryAmount').addEventListener('input', e => { state.form.amount = e.target.value; });
+      document.getElementById('entryWeightKg').addEventListener('input', e => { state.form.weightKg = e.target.value; });
       document.getElementById('entryDesc').addEventListener('input', e => { state.form.description = e.target.value; });
-      document.getElementById('entryNoteQty').addEventListener('input', e => { state.form.noteQty = e.target.value; });
 
       document.getElementById('btnCancelEdit').addEventListener('click', () => {
         state.editingId = null;
         state.form.amount = '';
+        state.form.weightKg = '';
         state.form.description = '';
-        state.form.noteQty = '';
         renderForm();
       });
 
@@ -597,52 +968,62 @@
           showToast('กรุณากรอกจำนวนเงินให้ถูกต้อง', '⚠️');
           return;
         }
+        const kgVal = parseFloat(state.form.weightKg) || 0;
         const plotObj = ALL_PLOTS.find(p => p.id === state.form.plotId) || ALL_PLOTS[0];
+
         if (state.editingId) {
           const idx = state.entries.findIndex(e => e.id === state.editingId);
           if (idx > -1) {
-            state.entries[idx] = {
+            const updated = {
               ...state.entries[idx],
               type: state.form.type,
+              cycle: state.form.cycle,
               plotId: plotObj.id,
               plotName: plotObj.name,
+              variety: state.form.variety,
               category: state.form.category,
               date: state.form.date || getTodayISO(),
               amount: amt,
+              weightKg: kgVal,
               description: state.form.description.trim(),
-              noteQty: state.form.noteQty.trim(),
               synced: false
             };
+            updated.noteQty = buildNoteQty(updated);
+            state.entries[idx] = updated;
           }
           state.editingId = null;
           showToast('แก้ไขรายการเรียบร้อย', '✅');
         } else {
-          state.entries.push({
+          const newEntry = {
             id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
             type: state.form.type,
+            cycle: state.form.cycle,
             plotId: plotObj.id,
             plotName: plotObj.name,
+            variety: state.form.variety,
             category: state.form.category,
             date: state.form.date || getTodayISO(),
             amount: amt,
+            weightKg: kgVal,
             description: state.form.description.trim(),
-            noteQty: state.form.noteQty.trim(),
             recordedBy: activeProfile.label,
             createdAt: Date.now(),
             synced: false
-          });
+          };
+          newEntry.noteQty = buildNoteQty(newEntry);
+          state.entries.push(newEntry);
           showToast(`บันทึก${state.form.type === 'expense' ? 'รายจ่าย' : 'รายรับ'} ${formatMoney(amt)} ฿ แล้ว`, '✅');
         }
 
         state.form.amount = '';
+        state.form.weightKg = '';
         state.form.description = '';
-        state.form.noteQty = '';
         saveEntries();
         renderAll();
       });
 
-      document.getElementById('filterMonth').addEventListener('change', e => {
-        state.filterMonth = e.target.value;
+      document.getElementById('filterCycle').addEventListener('change', e => {
+        state.filterCycle = e.target.value;
         renderAll();
       });
 
@@ -671,12 +1052,14 @@
           state.editingId = item.id;
           state.form = {
             type: item.type,
+            cycle: item.cycle || DEFAULT_CYCLES[0],
             plotId: item.plotId,
+            variety: item.variety || (item.type === 'expense' ? POOL_VARIETY : 'น้ำดอกไม้มัน'),
             category: item.category,
             date: item.date,
             amount: item.amount,
-            description: item.description || '',
-            noteQty: item.noteQty || ''
+            weightKg: item.weightKg || '',
+            description: item.description || ''
           };
           state.activeTab = 'add';
           renderAll();

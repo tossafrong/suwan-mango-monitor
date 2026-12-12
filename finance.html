@@ -286,20 +286,21 @@
 
     const ALL_PLOTS = [
       { id: 'banrai', name: 'สวนบ้านไร่', ownerGroup: 'พี่อั้ม-พี่เฟิร์น' },
-      { id: 'thamai', name: 'สวนท่าไม้', ownerGroup: 'พี่อั้ม-พี่เฟิร์น' },
+      { id: 'thamai', name: 'สวนท่าไม้ (สวนตายิ่ง)', ownerGroup: 'พี่อั้ม-พี่เฟิร์น' },
+      { id: 'suanpaan', name: 'สวนบ้านสวนป่าน', ownerGroup: 'พ่อ-แม่' },
       { id: 'bankum', name: 'สวนบ้านกุ่ม', ownerGroup: 'พ่อ-แม่' },
       { id: 'lamnam', name: 'สวนมะม่วงลำน้ำ', ownerGroup: 'พ่อ-แม่' },
       { id: 'thamnob', name: 'สวนทำนบ', ownerGroup: 'พ่อ-แม่' },
       { id: 'shared', name: 'ส่วนกลาง / หลายแปลง', ownerGroup: 'รวม' }
     ];
 
-    const EXPENSE_VARIETIES = [POOL_VARIETY, 'น้ำดอกไม้มัน', 'มันขุนศรี', 'ฟ้าลั่น', 'เขียวเสวยสามพราน', 'แก้วขมิ้น', 'ฝรั่ง / อื่นๆ'];
-    const INCOME_VARIETIES = ['น้ำดอกไม้มัน', 'มันขุนศรี', 'ฟ้าลั่น', 'เขียวเสวยสามพราน', 'แก้วขมิ้น', 'กิ่งพันธุ์', 'ฝรั่ง / อื่นๆ'];
+    const EXPENSE_VARIETIES = [POOL_VARIETY, 'น้ำดอกไม้มัน', 'มันขุนศรี', 'กิมจู', 'หงเป่าสือ (ไส้แดง)', 'แป้น', 'ฟ้าลั่น', 'เขียวเสวยสามพราน', 'แก้วขมิ้น', 'ฝรั่ง / อื่นๆ'];
+    const INCOME_VARIETIES = ['น้ำดอกไม้มัน', 'มันขุนศรี', 'กิมจู', 'หงเป่าสือ (ไส้แดง)', 'แป้น', 'ฟ้าลั่น', 'เขียวเสวยสามพราน', 'แก้วขมิ้น', 'กิ่งพันธุ์', 'ฝรั่ง / อื่นๆ'];
 
     const USER_PRIORITY = {
       aum_fern: { label: 'พี่อั้ม-พี่เฟิร์น', ids: ['banrai', 'thamai'] },
-      parents: { label: 'พ่อ-แม่', ids: ['bankum', 'lamnam', 'thamnob'] },
-      frong: { label: 'ฟรองซ์ (รวม)', ids: ['banrai', 'thamai', 'bankum', 'lamnam', 'thamnob'] }
+      parents: { label: 'พ่อ-แม่', ids: ['suanpaan', 'bankum', 'lamnam', 'thamnob'] },
+      frong: { label: 'ฟรองซ์ (รวม)', ids: ['banrai', 'thamai', 'suanpaan', 'bankum', 'lamnam', 'thamnob'] }
     };
 
     const CATEGORIES = {

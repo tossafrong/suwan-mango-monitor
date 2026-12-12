@@ -506,7 +506,8 @@
 
     const ALL_PLOTS = [
       { id: 'banrai', name: 'สวนบ้านไร่' },
-      { id: 'thamai', name: 'สวนท่าไม้' },
+      { id: 'thamai', name: 'สวนท่าไม้ (สวนตายิ่ง)' },
+      { id: 'suanpaan', name: 'สวนบ้านสวนป่าน' },
       { id: 'bankum', name: 'สวนบ้านกุ่ม' },
       { id: 'lamnam', name: 'สวนมะม่วงลำน้ำ' },
       { id: 'thamnob', name: 'สวนทำนบ' }
@@ -514,8 +515,9 @@
 
     const USER_PRIORITY = {
       aum_fern: { label: 'พี่อั้ม-พี่เฟิร์น', ids: ['banrai', 'thamai'] },
-      parents: { label: 'พ่อ-แม่', ids: ['bankum', 'lamnam', 'thamnob'] },
-      frong: { label: 'ฟรองซ์', ids: ['banrai', 'thamai', 'bankum', 'lamnam', 'thamnob'] }
+      parents: { label: 'พ่อ-แม่', ids: ['suanpaan', 'bankum', 'lamnam', 'thamnob'] },
+      frong: { label: 'ฟรองซ์', ids: ['banrai', 'thamai', 'suanpaan', 'bankum', 'lamnam', 'thamnob'] }
+    };g: { label: 'ฟรองซ์', ids: ['banrai', 'thamai', 'bankum', 'lamnam', 'thamnob'] }
     };
 
     const FRUIT_CATALOG = {

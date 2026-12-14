@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-10 08:00:26",
+  "updated_at": "2026-12-14 07:56:11",
   "date_range": {
-    "from": "2026-09-11",
-    "to": "2026-12-10"
+    "from": "2026-09-15",
+    "to": "2026-12-14"
   },
   "plots": [
     {
@@ -12,35 +12,35 @@
       "lat": 13.5852,
       "lon": 99.9051,
       "latest": {
-        "date": "2026-12-05",
-        "ndvi": 0.809,
-        "ndmi": 0.309
+        "date": "2026-12-09",
+        "ndvi": 0.422,
+        "ndmi": 0.257
       },
       "series": [
         {
-          "date": "2026-09-11",
-          "ndvi": 0.813,
-          "ndmi": 0.449
-        },
-        {
-          "date": "2026-10-01",
+          "date": "2026-09-30",
           "ndvi": 0.76,
           "ndmi": 0.32
         },
         {
-          "date": "2026-11-20",
+          "date": "2026-11-19",
           "ndvi": 0.679,
           "ndmi": 0.299
         },
         {
-          "date": "2026-11-25",
+          "date": "2026-11-24",
           "ndvi": 0.795,
           "ndmi": 0.306
         },
         {
-          "date": "2026-12-05",
+          "date": "2026-12-04",
           "ndvi": 0.809,
           "ndmi": 0.309
+        },
+        {
+          "date": "2026-12-09",
+          "ndvi": 0.422,
+          "ndmi": 0.257
         }
       ],
       "images": {
@@ -50,7 +50,7 @@
       "weather": {
         "latitude": 13.602812,
         "longitude": 99.89918,
-        "generationtime_ms": 0.3107786178588867,
+        "generationtime_ms": 0.4614591598510742,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -65,13 +65,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-10T08:00",
+          "time": "2026-12-14T07:45",
           "interval": 900,
-          "temperature_2m": 25.4,
-          "relative_humidity_2m": 98,
-          "precipitation": 0.45,
-          "weather_code": 80,
-          "wind_speed_10m": 1.9
+          "temperature_2m": 27.0,
+          "relative_humidity_2m": 87,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 5.1
         },
         "daily_units": {
           "time": "iso8601",
@@ -83,58 +83,58 @@
         },
         "daily": {
           "time": [
-            "2026-12-10",
-            "2026-12-11",
-            "2026-12-12",
-            "2026-12-13",
             "2026-12-14",
             "2026-12-15",
-            "2026-12-16"
+            "2026-12-16",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20"
           ],
           "weather_code": [
-            80,
-            81,
-            80,
             51,
             51,
+            51,
+            51,
+            1,
             51,
             51
           ],
           "temperature_2m_max": [
-            32.0,
-            31.5,
-            31.4,
-            32.7,
-            31.6,
-            32.5,
-            32.9
+            33.6,
+            33.4,
+            33.1,
+            33.5,
+            33.6,
+            33.2,
+            32.8
           ],
           "temperature_2m_min": [
-            24.3,
+            25.4,
+            25.3,
+            25.3,
+            25.1,
+            24.8,
             24.6,
-            24.5,
-            24.6,
-            24.5,
-            24.5,
-            23.6
+            24.5
           ],
           "precipitation_sum": [
-            8.1,
-            6.9,
-            4.0,
-            0.8,
             0.3,
-            1.1,
-            0.4
+            0.2,
+            0.9,
+            0.8,
+            0.0,
+            0.3,
+            1.2
           ],
           "precipitation_probability_max": [
-            86,
-            87,
             61,
             43,
-            55,
-            65,
-            27
+            37,
+            6,
+            23,
+            33,
+            44
           ]
         }
       }
@@ -146,45 +146,45 @@
       "lat": 13.7232,
       "lon": 99.9663,
       "latest": {
-        "date": "2026-12-05",
-        "ndvi": 0.638,
-        "ndmi": 0.212
+        "date": "2026-12-09",
+        "ndvi": -0.1,
+        "ndmi": -0.424
       },
       "series": [
         {
-          "date": "2026-09-11",
-          "ndvi": 0.684,
-          "ndmi": 0.521
-        },
-        {
-          "date": "2026-10-01",
+          "date": "2026-09-30",
           "ndvi": 0.726,
           "ndmi": 0.306
         },
         {
-          "date": "2026-10-26",
+          "date": "2026-10-25",
           "ndvi": 0.713,
           "ndmi": 0.682
         },
         {
-          "date": "2026-11-15",
+          "date": "2026-11-14",
           "ndvi": 0.628,
           "ndmi": 0.258
         },
         {
-          "date": "2026-11-20",
+          "date": "2026-11-19",
           "ndvi": 0.686,
           "ndmi": 0.275
         },
         {
-          "date": "2026-11-25",
+          "date": "2026-11-24",
           "ndvi": 0.662,
           "ndmi": 0.259
         },
         {
-          "date": "2026-12-05",
+          "date": "2026-12-04",
           "ndvi": 0.638,
           "ndmi": 0.212
+        },
+        {
+          "date": "2026-12-09",
+          "ndvi": -0.1,
+          "ndmi": -0.424
         }
       ],
       "images": {
@@ -194,7 +194,7 @@
       "weather": {
         "latitude": 13.743409,
         "longitude": 100.0,
-        "generationtime_ms": 0.28324127197265625,
+        "generationtime_ms": 0.5104541778564453,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -209,13 +209,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-10T08:00",
+          "time": "2026-12-14T07:45",
           "interval": 900,
-          "temperature_2m": 25.9,
-          "relative_humidity_2m": 97,
-          "precipitation": 0.13,
-          "weather_code": 53,
-          "wind_speed_10m": 2.0
+          "temperature_2m": 27.4,
+          "relative_humidity_2m": 86,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 4.7
         },
         "daily_units": {
           "time": "iso8601",
@@ -227,58 +227,58 @@
         },
         "daily": {
           "time": [
-            "2026-12-10",
-            "2026-12-11",
-            "2026-12-12",
-            "2026-12-13",
             "2026-12-14",
             "2026-12-15",
-            "2026-12-16"
+            "2026-12-16",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20"
           ],
           "weather_code": [
-            82,
-            80,
+            51,
             55,
             51,
             51,
-            53,
-            53
+            0,
+            2,
+            51
           ],
           "temperature_2m_max": [
-            31.9,
-            31.0,
-            31.8,
-            32.4,
-            32.3,
-            32.2,
-            32.5
+            33.2,
+            33.0,
+            32.8,
+            33.2,
+            33.4,
+            33.1,
+            31.9
           ],
           "temperature_2m_min": [
-            24.6,
-            24.5,
-            24.9,
+            25.8,
+            25.6,
+            25.3,
             25.0,
-            24.8,
-            24.7,
-            23.9
+            25.0,
+            25.1,
+            24.8
           ],
           "precipitation_sum": [
-            17.8,
-            3.3,
-            2.4,
             0.5,
-            1.2,
             1.7,
-            1.0
+            0.8,
+            0.6,
+            0.0,
+            0.0,
+            1.2
           ],
           "precipitation_probability_max": [
-            72,
-            79,
-            41,
-            28,
-            49,
-            47,
-            28
+            65,
+            45,
+            31,
+            8,
+            22,
+            8,
+            33
           ]
         }
       }
@@ -290,50 +290,50 @@
       "lat": 13.7215,
       "lon": 99.9803,
       "latest": {
-        "date": "2026-12-05",
-        "ndvi": 0.052,
-        "ndmi": -0.038
+        "date": "2026-12-09",
+        "ndvi": 0.26,
+        "ndmi": -0.228
       },
       "series": [
         {
-          "date": "2026-09-11",
-          "ndvi": 0.22,
-          "ndmi": 0.214
-        },
-        {
-          "date": "2026-09-26",
+          "date": "2026-09-25",
           "ndvi": 0.16,
           "ndmi": 0.068
         },
         {
-          "date": "2026-10-01",
+          "date": "2026-09-30",
           "ndvi": 0.043,
           "ndmi": -0.19
         },
         {
-          "date": "2026-10-11",
+          "date": "2026-10-10",
           "ndvi": 0.08,
           "ndmi": -0.102
         },
         {
-          "date": "2026-11-15",
+          "date": "2026-11-14",
           "ndvi": 0.292,
           "ndmi": 0.07
         },
         {
-          "date": "2026-11-20",
+          "date": "2026-11-19",
           "ndvi": 0.104,
           "ndmi": -0.071
         },
         {
-          "date": "2026-11-25",
+          "date": "2026-11-24",
           "ndvi": 0.079,
           "ndmi": -0.013
         },
         {
-          "date": "2026-12-05",
+          "date": "2026-12-04",
           "ndvi": 0.052,
           "ndmi": -0.038
+        },
+        {
+          "date": "2026-12-09",
+          "ndvi": 0.26,
+          "ndmi": -0.228
         }
       ],
       "images": {
@@ -349,48 +349,43 @@
       "lat": 13.6602,
       "lon": 99.9201,
       "latest": {
-        "date": "2026-12-05",
+        "date": "2026-12-04",
         "ndvi": 0.459,
         "ndmi": -0.043
       },
       "series": [
         {
-          "date": "2026-09-11",
-          "ndvi": 0.494,
-          "ndmi": 0.012
-        },
-        {
-          "date": "2026-09-26",
+          "date": "2026-09-25",
           "ndvi": 0.555,
           "ndmi": 0.14
         },
         {
-          "date": "2026-10-01",
+          "date": "2026-09-30",
           "ndvi": 0.515,
           "ndmi": 0.031
         },
         {
-          "date": "2026-10-26",
+          "date": "2026-10-25",
           "ndvi": 0.307,
           "ndmi": 0.207
         },
         {
-          "date": "2026-11-15",
+          "date": "2026-11-14",
           "ndvi": 0.033,
           "ndmi": -0.114
         },
         {
-          "date": "2026-11-20",
+          "date": "2026-11-19",
           "ndvi": 0.502,
           "ndmi": -0.016
         },
         {
-          "date": "2026-11-25",
+          "date": "2026-11-24",
           "ndvi": 0.47,
           "ndmi": -0.049
         },
         {
-          "date": "2026-12-05",
+          "date": "2026-12-04",
           "ndvi": 0.459,
           "ndmi": -0.043
         }
@@ -402,7 +397,7 @@
       "weather": {
         "latitude": 13.673111,
         "longitude": 99.90826,
-        "generationtime_ms": 0.3151893615722656,
+        "generationtime_ms": 0.9905099868774414,
         "utc_offset_seconds": 25200,
         "timezone": "Asia/Bangkok",
         "timezone_abbreviation": "GMT+7",
@@ -417,13 +412,13 @@
           "wind_speed_10m": "km/h"
         },
         "current": {
-          "time": "2026-12-10T08:00",
+          "time": "2026-12-14T07:45",
           "interval": 900,
-          "temperature_2m": 25.5,
-          "relative_humidity_2m": 96,
-          "precipitation": 0.1,
-          "weather_code": 51,
-          "wind_speed_10m": 3.2
+          "temperature_2m": 27.2,
+          "relative_humidity_2m": 87,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 5.0
         },
         "daily_units": {
           "time": "iso8601",
@@ -435,58 +430,336 @@
         },
         "daily": {
           "time": [
-            "2026-12-10",
-            "2026-12-11",
-            "2026-12-12",
-            "2026-12-13",
             "2026-12-14",
             "2026-12-15",
-            "2026-12-16"
+            "2026-12-16",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20"
           ],
           "weather_code": [
-            95,
-            80,
+            51,
             53,
             51,
             51,
+            1,
             51,
             51
           ],
           "temperature_2m_max": [
-            31.7,
-            30.8,
-            31.0,
-            32.3,
-            31.5,
-            32.2,
-            32.5
+            33.2,
+            33.0,
+            32.6,
+            33.2,
+            33.3,
+            33.0,
+            32.1
           ],
           "temperature_2m_min": [
-            24.4,
+            25.4,
+            25.3,
+            25.2,
+            24.9,
+            24.7,
             24.8,
-            24.6,
-            24.6,
-            24.6,
-            24.6,
-            23.7
+            24.5
           ],
           "precipitation_sum": [
-            9.9,
-            5.0,
-            2.2,
-            0.6,
+            0.4,
+            0.7,
+            1.4,
+            0.7,
+            0.0,
             0.3,
-            1.2,
-            0.6
+            1.2
           ],
           "precipitation_probability_max": [
-            72,
-            79,
-            41,
-            28,
-            49,
-            47,
-            28
+            65,
+            45,
+            31,
+            8,
+            22,
+            8,
+            33
+          ]
+        }
+      }
+    },
+    {
+      "id": "suanpaan",
+      "name": "สวนบ้านสวนป่าน",
+      "rai": 8.75,
+      "lat": 13.738,
+      "lon": 99.9571,
+      "latest": {
+        "date": "2026-12-04",
+        "ndvi": 0.751,
+        "ndmi": 0.102
+      },
+      "series": [
+        {
+          "date": "2026-09-25",
+          "ndvi": 0.835,
+          "ndmi": 0.411
+        },
+        {
+          "date": "2026-09-30",
+          "ndvi": 0.601,
+          "ndmi": 0.271
+        },
+        {
+          "date": "2026-11-19",
+          "ndvi": 0.698,
+          "ndmi": 0.081
+        },
+        {
+          "date": "2026-11-24",
+          "ndvi": 0.765,
+          "ndmi": 0.127
+        },
+        {
+          "date": "2026-12-04",
+          "ndvi": 0.751,
+          "ndmi": 0.102
+        }
+      ],
+      "images": {
+        "ndvi": "images/suanpaan_ndvi.png",
+        "ndmi": "images/suanpaan_ndmi.png"
+      },
+      "weather": {
+        "latitude": 13.743409,
+        "longitude": 99.91735,
+        "generationtime_ms": 0.7545948028564453,
+        "utc_offset_seconds": 25200,
+        "timezone": "Asia/Bangkok",
+        "timezone_abbreviation": "GMT+7",
+        "elevation": 4.0,
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h"
+        },
+        "current": {
+          "time": "2026-12-14T07:45",
+          "interval": 900,
+          "temperature_2m": 27.3,
+          "relative_humidity_2m": 86,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 5.0
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "weather_code": "wmo code",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "precipitation_sum": "mm",
+          "precipitation_probability_max": "%"
+        },
+        "daily": {
+          "time": [
+            "2026-12-14",
+            "2026-12-15",
+            "2026-12-16",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20"
+          ],
+          "weather_code": [
+            51,
+            51,
+            51,
+            51,
+            1,
+            2,
+            51
+          ],
+          "temperature_2m_max": [
+            33.0,
+            32.8,
+            32.6,
+            32.8,
+            33.3,
+            33.0,
+            31.7
+          ],
+          "temperature_2m_min": [
+            25.7,
+            25.4,
+            25.3,
+            25.0,
+            24.6,
+            24.9,
+            24.6
+          ],
+          "precipitation_sum": [
+            0.5,
+            0.9,
+            0.9,
+            0.5,
+            0.0,
+            0.0,
+            1.2
+          ],
+          "precipitation_probability_max": [
+            65,
+            45,
+            31,
+            8,
+            22,
+            8,
+            33
+          ]
+        }
+      }
+    },
+    {
+      "id": "thamai",
+      "name": "สวนท่าไม้ (สวนตายิ่ง)",
+      "rai": 7.5,
+      "lat": 13.6705,
+      "lon": 100.249,
+      "latest": {
+        "date": "2026-12-09",
+        "ndvi": 0.389,
+        "ndmi": 0.135
+      },
+      "series": [
+        {
+          "date": "2026-09-30",
+          "ndvi": 0.59,
+          "ndmi": 0.296
+        },
+        {
+          "date": "2026-10-05",
+          "ndvi": 0.546,
+          "ndmi": 0.273
+        },
+        {
+          "date": "2026-11-09",
+          "ndvi": 0.555,
+          "ndmi": 0.293
+        },
+        {
+          "date": "2026-11-19",
+          "ndvi": 0.514,
+          "ndmi": 0.219
+        },
+        {
+          "date": "2026-11-24",
+          "ndvi": 0.435,
+          "ndmi": 0.137
+        },
+        {
+          "date": "2026-12-04",
+          "ndvi": 0.468,
+          "ndmi": 0.103
+        },
+        {
+          "date": "2026-12-09",
+          "ndvi": 0.389,
+          "ndmi": 0.135
+        }
+      ],
+      "images": {
+        "ndvi": "images/thamai_ndvi.png",
+        "ndmi": "images/thamai_ndmi.png"
+      },
+      "weather": {
+        "latitude": 13.673111,
+        "longitude": 100.23853,
+        "generationtime_ms": 0.38814544677734375,
+        "utc_offset_seconds": 25200,
+        "timezone": "Asia/Bangkok",
+        "timezone_abbreviation": "GMT+7",
+        "elevation": 3.0,
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h"
+        },
+        "current": {
+          "time": "2026-12-14T07:45",
+          "interval": 900,
+          "temperature_2m": 27.1,
+          "relative_humidity_2m": 88,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 4.1
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "weather_code": "wmo code",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "precipitation_sum": "mm",
+          "precipitation_probability_max": "%"
+        },
+        "daily": {
+          "time": [
+            "2026-12-14",
+            "2026-12-15",
+            "2026-12-16",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20"
+          ],
+          "weather_code": [
+            51,
+            53,
+            51,
+            51,
+            3,
+            51,
+            51
+          ],
+          "temperature_2m_max": [
+            33.5,
+            33.2,
+            33.4,
+            33.6,
+            33.4,
+            33.0,
+            32.2
+          ],
+          "temperature_2m_min": [
+            25.3,
+            25.3,
+            25.4,
+            25.0,
+            24.7,
+            24.5,
+            24.4
+          ],
+          "precipitation_sum": [
+            0.2,
+            0.8,
+            0.9,
+            0.1,
+            0.0,
+            0.6,
+            2.4
+          ],
+          "precipitation_probability_max": [
+            37,
+            45,
+            36,
+            18,
+            21,
+            8,
+            37
           ]
         }
       }
